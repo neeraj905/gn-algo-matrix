@@ -231,7 +231,8 @@ else:
             crash_detected = True
             crash_index = f"{idx_name} ({chg_pct:+.2f}%)"
         signal = engine.evaluate_signal(chg_pct)
-        if signal == "SIDEWAYS:
+        if signal == "SIDEWAYS":
+
             sideways_count += 1
         ce_contract, pe_contract = engine.get_atm_option_contracts(idx_name, spot) if spot else (None, None)
         ce_sym = ce_contract["symbol"] if ce_contract else f"{idx_name} ATM CE"
