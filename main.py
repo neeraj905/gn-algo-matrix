@@ -314,7 +314,7 @@ else:
     else:
         st.markdown('<div class="safe-beacon">🟢 GREEN SIGNAL: MARKET STABLE & TRENDING — SAFE TO RUN ALGO</div>', unsafe_allow_html=True)
 
-        if st.session_state.bot_running and not st.session_state.capital_locked:
+    if st.session_state.bot_running and not st.session_state.capital_locked:
         if st.session_state.trading_mode == "PAPER (Safe Test)":
             st.info("🔵 PAPER MODE CHALU HAI (Virtual Test — Asli Paisa 100% Safe)")
         else:
