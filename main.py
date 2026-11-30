@@ -254,7 +254,7 @@ else:
             curr_ltp = ce_ltp if active["side"] == "CE" else pe_ltp
             if curr_ltp:
                 idx_pnl = round((curr_ltp - active["entry"]) * active["qty"], 2)
-                i curr_ltp > active["highest"]:
+                if curr_ltp > active["highest"]:
                     active["highest"] = curr_ltp
                     new_sl = round(curr_ltp * 0.95, 2)
                     if new_sl > active["sl"]:
