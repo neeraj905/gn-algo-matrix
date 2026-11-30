@@ -36,9 +36,11 @@ def add_log(msg):
     st.session_state.logs.insert(0, f"[{ts}] {msg}")
     st.session_state.logs = st.session_state.logs[:100]
 
-if not st.session_state.broker_connected and "session" in st.query_params:
+components.html("<script>const saved=localStorage.getItem('algo_pro_vault');if(saved&&!window.parent.location.search.includes('vault=')){const u=new URL(window.parent.location.href);u.searchParams.set('vault',saved);window.parent.location.replace(u.toString());}</script>", height=0)
+
+if not st.session_state.broker_connected and ("vault" in st.query_params or "session" in st.query_params):
     try:
-        raw_b64 = st.query_params["session"]
+        raw_b64 = st.query_params.get("vault") or st.query_params.get("session")
         decoded = json.loads(base64.urlsafe_b64decode(raw_b64.encode()).decode())
         b_name = decoded.get("broker_name")
         b_creds = decoded.get("creds", {})
@@ -50,9 +52,10 @@ if not st.session_state.broker_connected and "session" in st.query_params:
                 st.session_state.selected_broker = b_name
                 st.session_state.creds = b_creds
                 st.session_state.broker_handler = handler
-                add_log(f"Auto-restored {b_name} ({b_creds.get('client_id', '')})")
+                add_log(f"🔄 Daily Auto-Login Success: {b_name} ({b_creds.get('client_id', '')})")
     except Exception as e:
-        add_log(f"Auto-restore skipped: {e}")
+        add_log(f"Auto-login retry needed: {e}"
+               )
 
 def trigger_danger_alarm(reason):
     st.session_state.danger_alarm = True
