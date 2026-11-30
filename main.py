@@ -228,6 +228,14 @@ else:
         pe_sym = pe_contract["symbol"] if pe_contract else f"{idx_name} ATM PE"
         ce_ltp = handler.get_ltp(ce_contract["exchange"], ce_sym, ce_contract["token"]) if (handler and hasattr(handler, "get_ltp") and ce_contract) else None
         pe_ltp = handler.get_ltp(pe_contract["exchange"], pe_sym, pe_contract["token"]) if (handler and hasattr(handler, "get_ltp") and pe_contract) else None
+
+        if st.session_state.trading_mode == "PAPER (Safe Test)" and spot:
+            if not ce_ltp:
+                ce_ltp = round(max(15.0, (spot * 0.004) + (chg_pct * 18.0)), 2)
+            if not pe_ltp:
+                pe_ltp = round(max(15.0, (spot * 0.004) - (chg_pct * 18.0)), 2)
+                
+ 
         active = st.session_state.active_trades.get(idx_name)
         idx_pnl = 0.0
         if active:
@@ -305,6 +313,15 @@ else:
             st.markdown('<div class="safe-beacon">🟢 GREEN SIGNAL: MARKET AB SAFE HAI — ALGO RE-OPEN KAR SAKTE HAIN!</div>', unsafe_allow_html=True)
     else:
         st.markdown('<div class="safe-beacon">🟢 GREEN SIGNAL: MARKET STABLE & TRENDING — SAFE TO RUN ALGO</div>', unsafe_allow_html=True)
+
+        if st.session_state.bot_running and not st.session_state.capital_locked:
+        if st.session_state.trading_mode == "PAPER (Safe Test)":
+            st.info("🔵 PAPER MODE CHALU HAI (Virtual Test — Asli Paisa 100% Safe)")
+        else:
+            st.success("🟢 LIVE REAL MONEY CHALU HAI (Asli Demat Account Active)")
+    else:
+        st.error("🔴 ALGO BAND HAI — NEECHE 'Wake Up / Re-Open Algo' DABAYEIN")
+    
 
     c1, c2 = st.columns(2)
     with c1:
