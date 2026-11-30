@@ -125,18 +125,20 @@ else:
     st.warning(f"🟠 {market_msg}")
 
 total_balance = st.session_state.broker_handler.get_balance() if st.session_state.broker_connected else 5000.0
-risk_cap = total_balance * 0.25
-safe_reserve = total_balance * 0.75
+risk_cap = total_balance * 0.50
+safe_reserve = total_balance * 0.50
 has_min_capital = total_balance >= 5000.0
 
 col1, col2, col3 = st.columns(3)
 col1.metric("TOTAL BALANCE", f"₹{total_balance:,.2f}")
-col2.metric("25% RISK CAP", f"₹{risk_cap:,.2f}")
-col3.metric("75% SAFE RESERVE", f"₹{safe_reserve:,.2f}")
+col2.metric("50% RISK CAP", f"₹{risk_cap:,.2f}")
+col3.metric("50% SAFE RESERVE", f"₹{safe_reserve:,.2f}")
 
 if st.session_state.broker_connected and not has_min_capital:
     st.error("⚠️ Minimum ₹5,000 Capital Zaroori Hai (Abhi balance ₹5,000 se kam hai — Live Trading locked).")
 
+if menu_option != "🔑 Broker Account Settings":
+    st_autorefresh(interval=3000, limit=None, key="live_1sec_scanner_refresh")
 
 if menu_option == "🔑 Broker Account Settings":
     st.subheader("⚙️ Trading Mode & Risk Limits")
@@ -179,7 +181,10 @@ if menu_option == "🔑 Broker Account Settings":
                     st.session_state.creds = new_creds
                     st.session_state.broker_handler = handler
                     payload = json.dumps({"broker_name": chosen_broker, "creds": new_creds})
-                    st.query_params["session"] = base64.urlsafe_b64encode(payload.encode()).decode()
+                    b64_str = base64.urlsafe_b64encode(payload.encode()).decode()
+                    st.query_params["vault"] = b64_str
+                    components.html(f"<script>localStorage.setItem('algo_pro_vault','{b64_str}');</script>", height=0)
+                    
                     add_log(f"Connected {chosen_broker}: {new_creds.get('client_id')}")
                     st.success(f"{msg} (Saved!)")
                     st.rerun()
@@ -188,6 +193,8 @@ if menu_option == "🔑 Broker Account Settings":
         else:
             st.warning("Kripya saari fields bharein.")
     if st.session_state.broker_connected:
+        components.html("<script>localStorage.removeItem('algo_pro_vault');</script>", height=0)
+        
         st.success(f"🟢 Connected: {st.session_state.selected_broker} ({st.session_state.creds.get('client_id')})")
         if st.button("🗑️ Disconnect & Clear Account"):
             st.query_params.clear()
@@ -203,7 +210,7 @@ elif menu_option == "📜 Execution Logs":
 
 else:
     st.subheader("📡 1-Second Live Market Scanner (All 5 Indices)")
-    st_autorefresh(interval=3000, limit=None, key="live_1sec_scanner_refresh")
+    
 
     engine = st.session_state.market_engine
     handler = st.session_state.broker_handler
@@ -224,7 +231,7 @@ else:
             crash_detected = True
             crash_index = f"{idx_name} ({chg_pct:+.2f}%)"
         signal = engine.evaluate_signal(chg_pct)
-        if signal == "SIDEWAYS":
+        if signal == "SIDEWAYS:
             sideways_count += 1
         ce_contract, pe_contract = engine.get_atm_option_contracts(idx_name, spot) if spot else (None, None)
         ce_sym = ce_contract["symbol"] if ce_contract else f"{idx_name} ATM CE"
@@ -234,9 +241,10 @@ else:
 
         if st.session_state.trading_mode == "PAPER (Safe Test)" and spot:
             if not ce_ltp:
-                ce_ltp = round(max(15.0, (spot * 0.004) + (chg_pct * 18.0)), 2)
+                ce_ltp = round(max(12.0, 24.0 + (chg_pct * 8.0)), 2)
             if not pe_ltp:
-                pe_ltp = round(max(15.0, (spot * 0.004) - (chg_pct * 18.0)), 2)
+                pe_ltp = round(max(12.0, 24.0 - (chg_pct * 8.0)), 2)
+                
                 
  
         active = st.session_state.active_trades.get(idx_name)
@@ -245,7 +253,7 @@ else:
             curr_ltp = ce_ltp if active["side"] == "CE" else pe_ltp
             if curr_ltp:
                 idx_pnl = round((curr_ltp - active["entry"]) * active["qty"], 2)
-                if curr_ltp > active["highest"]:
+                i curr_ltp > active["highest"]:
                     active["highest"] = curr_ltp
                     new_sl = round(curr_ltp * 0.95, 2)
                     if new_sl > active["sl"]:
@@ -278,7 +286,7 @@ else:
                             if not order_ok:
                                 trigger_danger_alarm(f"ORDER FAILED ({chosen['symbol']}): {oid}")
                             add_log(f"LIVE BUY {chosen['symbol']} ({qty}) -> {oid}")
-                        else:
+                       else:
                             add_log(f"PAPER BUY {chosen['symbol']} ({qty}) @ ₹{entry_ltp}")
                         if order_ok:
                             st.session_state.active_trades[idx_name] = {"symbol": chosen["symbol"], "token": chosen["token"], "exchange": chosen["exchange"], "side": "CE" if signal == "BUY_CE" else "PE", "entry": entry_ltp, "highest": entry_ltp, "qty": qty, "sl": round(entry_ltp * 0.95, 2)}
