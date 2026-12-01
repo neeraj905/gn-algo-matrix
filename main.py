@@ -193,14 +193,14 @@ if menu_option == "🔑 Broker Account Settings":
         else:
             st.warning("Kripya saari fields bharein.")
         if st.session_state.broker_connected:
-        st.success(f"🟢 Connected: {st.session_state.selected_broker} ({st.session_state.creds.get('client_id', '')})")
-        if st.button("🗑️ Disconnect & Clear Account", use_container_width=True):
-            st.query_params.clear()
-            components.html("<script>localStorage.removeItem('algo_pro_vault');</script>", height=0)
-            st.session_state.broker_connected = False
-            st.session_state.creds = {}
-            st.session_state.broker_handler = None
-            st.rerun()
+            st.success(f"🟢 Connected: {st.session_state.selected_broker} ({st.session_state.creds.get('client_id', '')})")
+            if st.button("🗑️ Disconnect & Clear Account", use_container_width=True):
+                st.query_params.clear()
+                components.html("<script>localStorage.removeItem('algo_pro_vault');</script>", height=0)
+                st.session_state.broker_connected = False
+                st.session_state.creds = {}
+                st.session_state.broker_handler = None
+                st.rerun()
             
 
 elif menu_option == "📜 Execution Logs":
