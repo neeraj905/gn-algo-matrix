@@ -287,8 +287,8 @@ else:
                             if not order_ok:
                                 trigger_danger_alarm(f"ORDER FAILED ({chosen['symbol']}): {oid}")
                             add_log(f"LIVE BUY {chosen['symbol']} ({qty}) -> {oid}")
-                         else:
-                             add_log(f"PAPER BUY {chosen['symbol']} ({qty}) @ ₹{entry_ltp}")
+                          else:
+                              add_log(f"PAPER BUY {chosen['symbol']} ({qty}) @ ₹{entry_ltp}")
                         if order_ok:
                             st.session_state.active_trades[idx_name] = {"symbol": chosen["symbol"], "token": chosen["token"], "exchange": chosen["exchange"], "side": "CE" if signal == "BUY_CE" else "PE", "entry": entry_ltp, "highest": entry_ltp, "qty": qty, "sl": round(entry_ltp * 0.95, 2)}
                             
