@@ -274,7 +274,8 @@ else:
                     active = None
         used_budget = sum(t["entry"] * t["qty"] for t in st.session_state.active_trades.values())
         remaining_budget = max(0.0, risk_cap - used_budget)
-        if not active and st.session_state.bot_running and not st.session_state.capital_locked and is_market_open and signal in ["BUY_CE", "BUY_PE"]:
+        if not active and st.session_state.bot_running and not st.session_state.capital_locked and (not is_glitch) and (not is_idx_crash) and (is_market_open or st.session_state.trading_mode == "PAPER (Safe Test)") and signal in ["BUY_CE", "BUY_PE"]:
+                    
             if st.session_state.trading_mode == "LIVE REAL MONEY" and not has_min_capital:
                 add_log("⚠️ Minimum ₹5,000 balance nahi hai — order skipped.")
             else:
@@ -298,7 +299,7 @@ else:
 
         unrealized_pnl += idx_pnl
         spot_val = f"{spot:,.2f} ({chg_pct:+.2f}%)" if spot else "Scanning..."
-        status_badge = "🟡 SIDEWAYS" if signal == "SIDEWAYS" else ("🟢 BULLISH" if signal == "BUY_CE" else "🔴 BEARISH")
+        status_badge = "🟡 SIDEWAYS" if signal == "SIDEWAYS" else ("🟢 BULLISH" if signal == "BUY_CE" els "🔴 BEARISH")
         st.markdown(f"<div style='background-color:#1E293B;padding:8px 12px;border-radius:8px;border-left:4px solid {num_color};margin-top:6px;display:flex;justify-content:space-between;align-items:center;'><span style='font-weight:bold;color:#F8FAFC;'>{idx_name} • {status_badge}</span><span style='font-weight:900;font-size:1.05rem;color:{num_color};'>{arrow} {spot_val}</span></div>", unsafe_allow_html=True)
         with st.expander(f"Options & 5% Trailing SL ({idx_name})", expanded=False):
             st.table([
@@ -320,7 +321,7 @@ else:
     st.markdown("---")
     st.subheader("💰 Total Net P&L (All 5 Indices Combined)")
     pnl_color = "#22C55E" if total_pnl >= 0 else "#EF4444"
-    st.markdown(f"<h2 style='color: {pnl_color};'>{'🟢' if total_pnl >= 0 else '🔴'} ₹{total_pnl:,.2f}</h2>", unsafe_allow_html=True)
+    st.markdown(f"<h2 style='color: {pnl_color};'>{'🟢' if total_pnl >= 0 else '🔴'} ₹{to_pnl:,.2f}</h2>", unsafe_allow_html=True)
 
     st.markdown("---")
     st.subheader("🛡️ Capital Lock & Green Re-Open Signal")
