@@ -219,20 +219,24 @@ else:
     handler = st.session_state.broker_handler
     unrealized_pnl = 0.0
     sideways_count = 0
-    crash_detected = False
-    crash_index = ""
+    crash_indices = []
+    glitch_indices = []
 
     for idx_name in INDEX_CONFIG.keys():
-        spot, chg_pct = engine.get_live_spot_and_change(idx_name, handler)
+        spot, chg_pct = engine.get_live_spot_and_change(idx_name)
         prev_spot = st.session_state.prev_spots.get(idx_name, spot)
         if spot:
             st.session_state.prev_spots[idx_name] = spot
-        tick_up = (spot >= prev_spot) if (spot and prev_spot) else (chg_pct >= 0)
+        tick_up = (spot >= prev_spot) if (spot and prev_spot) else True
         num_color = "#22C55E" if (chg_pct >= 0 and tick_up) else "#EF4444"
         arrow = "▲" if chg_pct >= 0 else "▼"
-        if chg_pct <= -0.85:
-            crash_detected = True
-            crash_index = f"{idx_name} ({chg_pct:+.2f}%)"
+        is_glitch = abs(chg_pct) >= 15.0
+        is_idx_crash = (-15.0 < chg_pct <= -2.5) or (3.5 <= chg_pct < 15.0)
+        if is_glitch:
+            glitch_indices.append(idx_name)
+        elif is_idx_crash:
+            crash_indices.append(f"{idx_name} ({chg_pct:+.2f}%)"
+                               )
         signal = engine.evaluate_signal(chg_pct)
         if signal == "SIDEWAYS":
 
