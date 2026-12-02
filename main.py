@@ -352,7 +352,8 @@ else:
                 add_log("🟢 Green Signal Confirmed: Algo Re-Opened!")
                 st.rerun()
     with c2:
-        if st.button("🚨 Emergency Exit All", type="primary", use_container_width=True)            execute_emergency_square_off("User Pressed Emergency Exit All!")
+        if st.button("🚨 Emergency Exit All", type="primary", use_container_width=True):
+            execute_emergency_square_off("User Pressed Emergency Exit All!")
             st.rerun()
 
 st.markdown("---")
