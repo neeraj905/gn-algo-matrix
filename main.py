@@ -325,7 +325,7 @@ else:
     st.markdown("---")
     st.subheader("💰 Total Net P&L (All 5 Indices Combined)")
     pnl_color = "#22C55E" if total_pnl >= 0 else "#EF4444"
-    st.markdown(f"<h2 style='color: {pnl_color};'>{'🟢' if total_pnl >= 0 else '🔴'} ₹{to_pnl:,.2f}</h2>", unsafe_allow_html=True)
+    st.markdown(f"<h2 style='color: {pnl_color};'>{'🟢' if total_pnl >= 0 else '🔴'} ₹{total_pnl:,.2f}</h2>", unsafe_allow_html=True)
 
     st.markdown("---")
     st.subheader("🛡️ Capital Lock & Green Re-Open Signal")
