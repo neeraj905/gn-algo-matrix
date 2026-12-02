@@ -124,7 +124,9 @@ if is_market_open:
 else:
     st.warning(f"🟠 {market_msg}")
 
-total_balance = st.session_state.broker_handler.get_balance() if st.session_state.broker_connected else 5000.0
+real_bal = st.session_state.broker_handler.get_balance() if st.session_state.broker_connected else 5000.0
+total_balance = 10000.0 if (st.session_state.trading_mode == "PAPER (Safe Test)" and real_bal < 5000.0) else real_bal
+
 risk_cap = total_balance * 0.50
 safe_reserve = total_balance * 0.50
 has_min_capital = total_balance >= 5000.0
@@ -162,7 +164,7 @@ if menu_option == "🔑 Broker Account Settings":
         new_creds["mobile_number"] = st.text_input("Registered Mobile (+91...)", value=prev.get("mobile_number", ""))
         new_creds["access_token"] = st.text_input("Neo Access Token", value=prev.get("access_token", ""), type="password")
         new_creds["password"] = st.text_input("MPIN", value=prev.get("password", ""), type="password")
-        new_creds["totp_secret"] = st.text_input("TOTP Secret Key", value=prev.get("totp_secret", ""), type="password")
+        new_creds["totp_secret"] = st.text_input("TOTP Secret Key", value=prev.ge("totp_secret", ""), type="password")
     elif chosen_broker == "Dhan":
         new_creds["client_id"] = st.text_input("Dhan Client ID", value=prev.get("client_id", ""))
         new_creds["access_token"] = st.text_input("Dhan Access Token", value=prev.get("access_token", ""), type="password")
@@ -350,8 +352,7 @@ else:
                 add_log("🟢 Green Signal Confirmed: Algo Re-Opened!")
                 st.rerun()
     with c2:
-        if st.button("🚨 Emergency Exit All", type="primary", use_container_width=True):
-            execute_emergency_square_off("User Pressed Emergency Exit All!")
+        if st.button("🚨 Emergency Exit All", type="primary", use_container_width=True)            execute_emergency_square_off("User Pressed Emergency Exit All!")
             st.rerun()
 
 st.markdown("---")
