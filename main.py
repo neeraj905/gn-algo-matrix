@@ -358,8 +358,7 @@ else:
                 st.session_state.danger_alarm_active = False
                 add_log("🟢 Instant Wake-Up: Algo Re-Opened!")
 
-        st.button("▶️ Wake Up / Re-Open Algo", use_container_width=True, on_click=wake_up_now
-                 )
+        st.button("▶️ Wake Up / Re-Open Algo", use_container_width=True, on_click=wake_up_now)
     with c2:
         if st.button("🚨 Emergency Exit All", type="primary", use_container_width=True):
             execute_emergency_square_off("User Pressed Emergency Exit All!")
