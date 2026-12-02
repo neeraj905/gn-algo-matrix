@@ -187,7 +187,7 @@ if menu_option == "🔑 Broker Account Settings":
                     
                     add_log(f"Connected {chosen_broker}: {new_creds.get('client_id')}")
                     st.success(f"{msg} (Saved!)")
-                    st.rerun()
+                    
                 else:
                     st.error(f"Failed: {msg}")
         else:
