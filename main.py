@@ -306,10 +306,13 @@ else:
                 {"Contract": pe_sym, "Signal": "ACTIVE BUY" if (active and active["side"] == "PE") else "WAIT", "Entry": active["entry"] if (active and active["side"] == "PE") else "-", "Live LTP": pe_ltp if pe_ltp else "API Req", "5% Trail SL": active["sl"] if (active and active["side"] == "PE") else "-"}
             ])
 
+    crash_detected = len(crash_indices) >= 3
+    crash_index = ", ".join(crash_indices)
     market_is_safe = (not crash_detected) and (sideways_count < 4)
     if st.session_state.bot_running and not market_is_safe:
-        trigger_capital_lock(f"Crash Alert in {crash_index}" if crash_detected else "Heavy Sideways Hulchul (4+ Indices)")
+        trigger_capital_lock(f"Global Crash Alert in {crash_index}" if crash_detected else "Market Sideways — Waiting for Clear Trend")
 
+                                               
     total_pnl = round(st.session_state.realized_pnl + unrealized_pnl, 2)
     if total_pnl <= st.session_state.max_loss_limit and st.session_state.bot_running:
         execute_emergency_square_off(f"Max Loss Limit Crossed (₹{total_pnl:,.2f})")
