@@ -302,7 +302,8 @@ else:
 
         unrealized_pnl += idx_pnl
         spot_val = f"{spot:,.2f} ({chg_pct:+.2f}%)" if spot else "Scanning..."
-        status_badge = "🟡 SIDEWAYS" if signal == "SIDEWAYS" else ("🟢 BULLISH" if signal == "BUY_CE" els "🔴 BEARISH")
+        status_badge = "🟡 SIDEWAYS" if signal == "SIDEWAYS" else ("🟢 BULLISH" if signal == "BUY_CE" else ("🔴 BEARISH" if signal == "BUY_PE" else "⚪ WAIT"))
+
         st.markdown(f"<div style='background-color:#1E293B;padding:8px 12px;border-radius:8px;border-left:4px solid {num_color};margin-top:6px;display:flex;justify-content:space-between;align-items:center;'><span style='font-weight:bold;color:#F8FAFC;'>{idx_name} • {status_badge}</span><span style='font-weight:900;font-size:1.05rem;color:{num_color};'>{arrow} {spot_val}</span></div>", unsafe_allow_html=True)
         with st.expander(f"Options & 5% Trailing SL ({idx_name})", expanded=False):
             st.table([
