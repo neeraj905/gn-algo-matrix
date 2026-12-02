@@ -351,14 +351,14 @@ else:
         def wake_up_now():
             if not is_market_open and st.session_state.trading_mode == "LIVE REAL MONEY":
                 return
-            if market_is_safe:
-                st.session_state.capital_locked = False
-                st.session_state.lock_reason = ""
-                st.session_state.bot_running = True
-                st.session_state.danger_alarm_active = False
-                add_log("🟢 Instant Wake-Up: Algo Re-Opened!")
 
-        st.button("▶️ Wake Up / Re-Open Algo", use_container_width=True, on_click=wake_up_now)
+            st.session_state.capital_locked = False
+            st.session_state.lock_reason = ""
+            st.session_state.bot_running = True
+            st.session_state.danger_alarm_active = False
+            add_log("🟢 Instant Wake-Up: Algo Re-Opened!")
+
+        st.button("▶️ Wake Up / Re-Open Algo", Key="wake_btn", use_container_width=True, on_click=wake_up_now)
     with c2:
         if st.button("🚨 Emergency Exit All", type="primary", use_container_width=True):
             execute_emergency_square_off("User Pressed Emergency Exit All!")
