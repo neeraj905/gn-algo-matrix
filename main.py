@@ -90,14 +90,25 @@ css_code = """<style>
 .stApp{background-color:#0F172A;color:#F8FAFC;}
 [data-stale='true'],[data-testid='stVerticalBlock'],.element-container{opacity:1!important;transition:none!important;filter:none!important;}
 header[data-testid='stHeader'],[data-testid='stToolbar'],[data-testid='stDecoration']{display:none!important;}
+[data-testid="stRadio"] label p {color:#F8FAFC !important; font-weight:600 !important;}
+[data-testid="stMetricValue"] div {color:#38BDF8 !important; font-weight:700 !important;}
+[data-testid="stMetricLabel"] p {color:#94A3B8 !important;}
 .shield-box{background:linear-gradient(135deg,#1E293B 0%,#0F172A 100%);border:1px solid #334155;border-left:4px solid #38BDF8;border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);}
 .danger-beacon{background:linear-gradient(90deg,#7F1D1D,#991B1B);border:2px solid #EF4444;color:#FECACA;padding:14px;border-radius:12px;text-align:center;font-weight:bold;margin-bottom:14px;}
 .idx-box{background:#1E293B;border:1px solid #334155;border-radius:10px;padding:12px 14px;margin-bottom:10px;}
 </style>"""
 st.markdown(css_code, unsafe_allow_html=True)
 
-st.title("🛡️ Algo Trading Portal - Institutional Shield")
-menu_option = st.radio("Navigation", ["📡 Live Market Scanner", "🔑 Broker Account Settings", "📜 Execution Logs"], horizontal=True, label_visibility="collapsed")
+st.markdown(
+    f"<div style='text-align:center;padding:6px 0 10px 0;'>"
+    f"<div style='font-size:1.85rem;font-weight:900;color:#FACC15;letter-spacing:1px;'>ALGO TRADING PORTAL</div>"
+    f"<div style='font-size:0.82rem;color:#94A3B8;margin-top:4px;'>1-Sec Live Scanner #{st.session_state.scan_count} • 5% Trailing Profit & Capital Lock Shield</div>"
+    f"</div>",
+    unsafe_allow_html=True
+)
+
+menu_option = st.radio("Navigation", ["📊 Live Dashboard", "🔑 Broker Account Settings", "📜 Execution Logs"], horizontal=True, label_visibility="collapsed")
+st.markdown("<hr style='border:0.5px solid #334155;margin:8px 0 14px 0;'>", unsafe_allow_html=True)
 
 if st.session_state.danger_alarm:
     st.markdown(f'<div class="danger-beacon">🚨 KHATRE KI GHANTI / DANGER ALERT 🚨<br><span style="font-size:0.9rem;">{st.session_state.danger_reason}</span></div>', unsafe_allow_html=True)
