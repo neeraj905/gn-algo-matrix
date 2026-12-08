@@ -90,7 +90,7 @@ css_code = """<style>
 .stApp{background-color:#0F172A;color:#F8FAFC;}
 [data-stale='true'],[data-testid='stVerticalBlock'],.element-container{opacity:1!important;transition:none!important;filter:none!important;}
 header[data-testid='stHeader'],[data-testid='stToolbar'],[data-testid='stDecoration']{display:none!important;}
-label p,[data-testid="stRadio"] label p {color:#F8FAFC !important; font-weight:600 !important;}
+pre, code,label p,[data-testid="stRadio"] label p {color:#F8FAFC !important; font-weight:600 !important;}
 [data-testid="stMetricValue"] div {color:#38BDF8 !important; font-weight:700 !important;}
 [data-testid="stMetricLabel"] p {color:#94A3B8 !important;}
 .shield-box{background:linear-gradient(135deg,#1E293B 0%,#0F172A 100%);border:1px solid #334155;border-left:4px solid #38BDF8;border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);}
