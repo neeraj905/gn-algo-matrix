@@ -124,20 +124,47 @@ def execute_emergency_square_off(reason="Emergency Button Pressed"):
 if ist_now.time() >= dtime(15, 15) and st.session_state.bot_running:
     execute_emergency_square_off("03:15 PM Auto Market Close Square-Off")
 
-# 6. Custom Mobile-Friendly CSS
+# 6. Custom Mobile-Friendly CSS (All Text & Numbers Visible in White)
 css_code = """
 <style>
 [data-stale='true']{opacity:1 !important;transition:none !important;}
-.stApp{background-color:#0F172A;color:#F8FAFC;}
+.stApp{background-color:#0F172A !important;color:#F8FAFC !important;}
 header[data-testid='stHeader'],[data-testid='stToolbar'],[data-testid='stDecoration']{display:none !important;}
-.shield-box{background:#1E293B;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:12px;}
-.danger-beacon{background:#7F1D1D;border:2px solid #EF4444;color:#FECACA;padding:14px;border-radius:12px;text-align:center;font-weight:bold;margin-bottom:12px;}
+.stApp p, .stApp span, .stApp label, .stApp div, h1, h2, h3, [data-testid="stMetricValue"] {
+    color: #F8FAFC !important;
+}
+[data-testid="stMetricLabel"] p {
+    color: #94A3B8 !important;
+    font-size: 0.75rem !important;
+}
+[data-testid="stMetricValue"] {
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+}
+.portal-header{
+    background: linear-gradient(90deg, #1E293B, #0F172A);
+    border-left: 4px solid #38BDF8;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+.shield-box{background:#1E293B;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:10px;}
+.danger-beacon{background:#7F1D1D;border:2px solid #EF4444;color:#FECACA !important;padding:14px;border-radius:12px;text-align:center;font-weight:bold;margin-bottom:12px;}
 .idx-card{background:#1E293B;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;}
 </style>
 """
 st.markdown(css_code, unsafe_allow_html=True)
 
-# 7. Danger Alarm Banner
+# 7. Main Portal Title Banner
+st.markdown(
+    '<div class="portal-header">'
+    '<div style="font-size:1.35rem;font-weight:800;color:#38BDF8 !important;">🛡️ ALGO TRADING PORTAL</div>'
+    '<div style="font-size:0.78rem;color:#94A3B8 !important;">Institutional Shield • Multi-Broker Auto System</div>'
+    '</div>',
+    unsafe_allow_html=True
+)
+
+# 8. Danger Alarm Banner
 if st.session_state.danger_alarm:
     st.markdown(
         f'<div class="danger-beacon">🚨 KHATRE KI GHANTI / DANGER ALERT 🚨<br>'
@@ -155,7 +182,7 @@ if st.session_state.danger_alarm:
             st.session_state.danger_reason = ""
             st.rerun()
 
-# 8. Top Navigation Menu (FIXED: Missing variable added)
+# 9. Top Navigation Menu
 menu_option = st.radio(
     "Navigation",
     ["📡 Live Scanner & Bot", "🔑 Broker Account Settings", "📜 Execution Logs"],
@@ -163,7 +190,7 @@ menu_option = st.radio(
     label_visibility="collapsed"
 )
 
-# 9. Active User & Broker Header
+# 10. Active User & Broker Header
 if st.session_state.broker_connected:
     user_title = f"{st.session_state.selected_broker.upper()} • {st.session_state.creds.get('client_id', '')}"
     user_sub = f"Mode: {st.session_state.trading_mode} | 1-Sec Scanner Active"
@@ -172,9 +199,9 @@ else:
     user_sub = "Upar '🔑 Broker Account Settings' par tap karke apna broker jodein"
 
 st.markdown(
-    f'<div class="shield-box"><div style="font-size:0.75rem;color:#94A3B8;">ACTIVE USER & BROKER</div>'
-    f'<div style="font-size:1.1rem;font-weight:bold;color:#F8FAFC;">👤 {user_title}</div>'
-    f'<div style="font-size:0.85rem;color:#38BDF8;">{user_sub}</div></div>',
+    f'<div class="shield-box"><div style="font-size:0.75rem;color:#94A3B8 !important;">ACTIVE USER & BROKER</div>'
+    f'<div style="font-size:1.05rem;font-weight:bold;color:#F8FAFC !important;">👤 {user_title}</div>'
+    f'<div style="font-size:0.82rem;color:#38BDF8 !important;">{user_sub}</div></div>',
     unsafe_allow_html=True
 )
 
@@ -183,10 +210,13 @@ if is_market_open:
 else:
     st.warning(f"🟠 {market_msg}")
 
-# 10. Capital & Risk Metrics
-real_bal = st.session_state.broker_handler.get_balance() if st.session_state.broker_connected else 5000.0
-total_balance = 10000.0 if (st.session_state.trading_mode == "PAPER (Safe Test)" and real_bal < 5000.0) else real_bal
+# 11. Capital & Risk Metrics
+try:
+    real_bal = st.session_state.broker_handler.get_balance() if st.session_state.broker_connected else 5000.0
+except Exception:
+    real_bal = 5000.0
 
+total_balance = 10000.0 if (st.session_state.trading_mode == "PAPER (Safe Test)" and real_bal < 5000.0) else real_bal
 risk_cap = total_balance * 0.50
 safe_reserve = total_balance * 0.50
 has_min_capital = total_balance >= 5000.0
@@ -199,7 +229,7 @@ col3.metric("50% SAFE RESERVE", f"₹{safe_reserve:,.2f}")
 if st.session_state.broker_connected and not has_min_capital:
     st.error("⚠️ Minimum ₹5,000 Capital Zaroori Hai (Abhi balance ₹5,000 se kam hai — Live Trading locked).")
 
-# 11. 1-Second Auto-Refresh (Fixed to 1000ms)
+# 12. 1-Second Auto-Refresh
 if menu_option != "🔑 Broker Account Settings":
     st_autorefresh(interval=1000, limit=None, key="live_1sec_scanner_refresh")
 
@@ -218,20 +248,4 @@ if menu_option == "🔑 Broker Account Settings":
         "Lots Per Index", min_value=1, max_value=20, value=int(st.session_state.lots_per_index)
     )
     st.session_state.max_loss_limit = st.number_input(
-        "Max Daily Loss Alarm Limit (₹)", value=float(st.session_state.max_loss_limit), step=100.0
-    )
-
-    st.markdown("---")
-    st.subheader("🔑 Select & Connect Your Broker")
-    brokers_list = ["Angel One", "Kotak Neo", "Dhan", "Zerodha Kite", "Upstox"]
-    default_idx = brokers_list.index(st.session_state.selected_broker) if st.session_state.selected_broker in brokers_list else 0
-    chosen_broker = st.selectbox("Apna Broker Chunein", brokers_list, index=default_idx)
-
-    prev = st.session_state.creds
-    new_creds = {}
-
-    if chosen_broker == "Angel One":
-        new_creds["client_id"] = st.text_input("Angel Client ID", value=prev.get("client_id", ""))
-        new_creds["api_key"] = st.text_input("SmartAPI Key", value=prev.get("api_key", ""), type="password")
-        new_creds["password"] = st.text_input("MPIN / Password", value=prev.get("password", ""), type="password")
-    
+                                              
