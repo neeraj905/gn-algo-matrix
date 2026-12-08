@@ -72,7 +72,7 @@ class MultiBrokerHandler:
         except Exception as e:
             return False, str(e)
 
-    def get_balance(self):
+        def get_balance(self):
         if not self.connected:
             return 0.0
         try:
@@ -88,6 +88,16 @@ class MultiBrokerHandler:
                 res = self.client.get_fund_limits()
                 if res and res.get("data"):
                     return float(res["data"].get("availabelBalance", 0.0))
+            elif self.broker_name == "Zerodha Kite":
+                headers = {"X-Kite-Version": "3", "Authorization": f"token {self.creds['api_key']}:{self.creds['access_token']}"}
+                r = requests.get("https://kite.trade", headers=headers, timeout=5).json()
+                if r.get("status") == "success":
+                    return float(r["data"]["equity"]["net"])
+            elif self.broker_name == "Upstox":
+                headers = {"Accept": "application/json", "Authorization": f"Bearer {self.creds['access_token']}"}
+                r = requests.get("https://upstox.com", headers=headers, timeout=5).json()
+                if r.get("status") == "success":
+                    return float(r["data"]["equity"]["available_margin"])
         except Exception:
             pass
         return 0.0
@@ -100,9 +110,26 @@ class MultiBrokerHandler:
                 res = self.client.ltpData(exchange, symbol, str(token))
                 if res and res.get("status") and res.get("data"):
                     return float(res["data"].get("ltp", 0.0))
+            elif self.broker_name == "Dhan":
+                res = self.client.ohlc_data(securities={"NSE_FNO": [int(token)]})
+                if res and res.get("status") == "success":
+                    data = res.get("data", {}).get("NSE_FNO", {}).get(str(token), {})
+                    return float(data.get("last_price", 0.0)) or None
+            elif self.broker_name == "Zerodha Kite":
+                headers = {"X-Kite-Version": "3", "Authorization": f"token {self.creds['api_key']}:{self.creds['access_token']}"}
+                inst = f"{exchange}:{symbol}"
+                r = requests.get(f"https://kite.trade{inst}", headers=headers, timeout=5).json()
+                if r.get("status") == "success" and inst in r.get("data", {}):
+                    return float(r["data"][inst]["last_price"])
+            elif self.broker_name == "Upstox":
+                headers = {"Accept": "application/json", "Authorization": f"Bearer {self.creds['access_token']}"}
+                r = requests.get(f"https://upstox.com{token}", headers=headers, timeout=5).json()
+                if r.get("status") == "success" and r.get("data"):
+                    first_val = next(iter(r["data"].values()))
+                    return float(first_val.get("last_price", 0.0)) or None
         except Exception:
             pass
-        return None
+        return None 
 
     def place_limit_order(self, symbol, token, side, qty, price, exchange="NFO"):
         if not self.connected:
@@ -128,8 +155,8 @@ class MultiBrokerHandler:
                     "price": str(price),
                     "squareoff": "0",
                     "stoploss": "0",
-                    "quantity": str(qty)
-                }
+                
+                                                                "quantity": str(qty)              }
                 oid = self.client.placeOrder(params)
                 return (True, oid) if oid else (False, "No Order ID")
 
@@ -183,7 +210,7 @@ class MultiBrokerHandler:
             self.order_locks.pop(lock_key, None)
             return False, str(e)
 
-    def square_off_all(self):
+        def square_off_all(self):
         logs = []
         if not self.connected:
             return False, ["Broker not connected"]
@@ -192,19 +219,49 @@ class MultiBrokerHandler:
                 ob = self.client.orderBook()
                 if ob and ob.get("data"):
                     for o in ob["data"]:
-                        if str(o.get("orderstatus", "")).lower() in ["open", "trigger pending", "validation pending"]:
-                            self.client.cancelOrder(o["orderid"], o["variety"])
-                            logs.append(f"Cancelled Order: {o['orderid']}")
+                        if str(o.get("status", "")).lower() in ["open", "trigger pending"]:
+                            self.client.cancelOrder(o["orderid"], o.get("variety", "NORMAL"))
+                            logs.append(f"Cancelled: {o['orderid']}")
                 pos = self.client.position()
                 if pos and pos.get("data"):
                     for p in pos["data"]:
                         net = int(p.get("netqty", 0))
                         if net != 0:
                             side = "SELL" if net > 0 else "BUY"
-                            ltp = float(p.get("ltp", 0))
-                            px = ltp * 1.02 if side == "BUY" else max(0.05, ltp * 0.98)
-                            self.place_limit_order(p["tradingsymbol"], p["symboltoken"], side, abs(net), px, p["exchange"])
+                            ltp = float(p.get("ltp", 0.0))
+                            px = round(ltp * 0.95 if side == "SELL" else ltp * 1.05, 2)
+                            self.place_limit_order(p["tradingsymbol"], p["symboltoken"], side, abs(net), max(0.05, px), p.get("exchange", "NFO"))
                             logs.append(f"Exited {p['tradingsymbol']} ({abs(net)})")
-            return True, logs
+
+            elif self.broker_name == "Dhan":
+                pos = self.client.get_positions()
+                if pos and pos.get("data"):
+                    for p in pos["data"]:
+                        net = int(p.get("netQty", 0))
+                        if net != 0:
+                            side = "SELL" if net > 0 else "BUY"
+                            ltp = float(p.get("lastTradedPrice", 10.0))
+                            px = round(ltp * 0.95 if side == "SELL" else ltp * 1.05, 2)
+                            self.place_limit_order(p["tradingSymbol"], p["securityId"], side, abs(net), max(0.05, px))
+                            logs.append(f"Dhan Exited {p['tradingSymbol']}")
+
+            elif self.broker_name == "Zerodha Kite":
+                headers = {"X-Kite-Version": "3", "Authorization": f"token {self.creds['api_key']}:{self.creds['access_token']}"}
+                pos = requests.get("https://kite.trade", headers=headers, timeout=5).json()
+                for p in pos.get("data", {}).get("net", []):
+                    net = int(p.get("quantity", 0))
+                    if net != 0:
+                        side = "SELL" if net > 0 else "BUY"
+                        ltp = float(p.get("last_price", 10.0))
+                        px = round(ltp * 0.95 if side == "SELL" else ltp * 1.05, 2)
+                        self.place_limit_order(p["tradingsymbol"], "", side, abs(net), max(0.05, px), p.get("exchange", "NFO"))
+                        logs.append(f"Kite Exited {p['tradingsymbol']}")
+
+            elif self.broker_name == "Upstox":
+                headers = {"Accept": "application/json", "Authorization": f"Bearer {self.creds['access_token']}"}
+                requests.delete("https://upstox.com", headers=headers, timeout=5)
+                logs.append("Upstox Exit All Triggered")
+
+            return True, logs or ["No open positions found"]
         except Exception as e:
             return False, [str(e)]
