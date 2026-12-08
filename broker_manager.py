@@ -1,5 +1,7 @@
 import pyotp
 import requests
+import time
+
 
 try:
     from SmartApi import SmartConnect
@@ -23,6 +25,8 @@ class MultiBrokerHandler:
         self.creds = creds
         self.client = None
         self.connected = False
+        self.order_locks = {}
+        
 
     def connect(self):
         try:
@@ -103,6 +107,11 @@ class MultiBrokerHandler:
     def place_limit_order(self, symbol, token, side, qty, price, exchange="NFO"):
         if not self.connected:
             return False, "Broker Not Connected"
+        lock_key = f"{symbol}_{side}"
+        now = time.time()
+        if lock_key in self.order_locks and (now - self.order_locks[lock_key]) < 10.0:
+            return False, "Duplicate Order Blocked (Anti-Duplicate Lock Active)"
+        self.order_locks[lock_key] = now
         try:
             price = round(float(price), 2)
             qty = int(qty)
@@ -123,8 +132,55 @@ class MultiBrokerHandler:
                 }
                 oid = self.client.placeOrder(params)
                 return (True, oid) if oid else (False, "No Order ID")
-            return True, "Simulated Order Sent"
+
+            elif self.broker_name == "Dhan":
+                res = self.client.place_order(
+                    security_id=str(token),
+                    exchange_segment=self.client.FNO,
+                    transaction_type=self.client.BUY if side == "BUY" else self.client.SELL,
+                    quantity=qty,
+                    order_type=self.client.LIMIT,
+                    product_type=self.client.INTRA,
+                    price=price
+                )
+                if res and res.get("status") == "success":
+                    return True, res["data"].get("orderId", "DHAN-OK")
+                return False, str(res)
+
+            elif self.broker_name == "Kotak Neo":
+                res = self.client.place_order(
+                    exchange_segment="nse_fo" if exchange == "NFO" else "bse_fo",
+                    product="MIS",
+                    price=str(price),
+                    order_type="L",
+                    quantity=str(qty),
+                    validity="DAY",
+                    trading_symbol=symbol,
+                    transaction_type="B" if side == "BUY" else "S"
+                )
+                if isinstance(res, dict) and res.get("nOrdNo"):
+                    return True, res["nOrdNo"]
+                return False, str(res)
+
+            elif self.broker_name == "Zerodha Kite":
+                headers = {"X-Kite-Version": "3", "Authorization": f"token {self.creds['api_key']}:{self.creds['access_token']}"}
+                payload = {"exchange": exchange, "tradingsymbol": symbol, "transaction_type": side, "quantity": qty, "product": "MIS", "order_type": "LIMIT", "price": price}
+                r = requests.post("https://kite.trade", headers=headers, data=payload, timeout=5).json()
+                if r.get("status") == "success":
+                    return True, r["data"]["order_id"]
+                return False, r.get("message", "Kite Order Failed")
+
+            elif self.broker_name == "Upstox":
+                headers = {"Accept": "application/json", "Authorization": f"Bearer {self.creds['access_token']}"}
+                payload = {"quantity": qty, "product": "I", "validity": "DAY", "price": price, "instrument_token": str(token), "order_type": "LIMIT", "transaction_type": side, "disclosed_quantity": 0, "trigger_price": 0, "is_amo": False}
+                r = requests.post("https://upstox.com", headers=headers, json=payload, timeout=5).json()
+                if r.get("status") == "success":
+                    return True, r["data"]["order_id"]
+                return False, str(r)
+
+            return False, "Unsupported Broker"
         except Exception as e:
+            self.order_locks.pop(lock_key, None)
             return False, str(e)
 
     def square_off_all(self):
