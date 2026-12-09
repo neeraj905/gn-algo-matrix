@@ -72,7 +72,7 @@ class MultiBrokerHandler:
         except Exception as e:
             return False, str(e)
 
-        def get_balance(self):
+     def get_balance(self):
         if not self.connected:
             return 0.0
         try:
