@@ -210,7 +210,7 @@ class MultiBrokerHandler:
             self.order_locks.pop(lock_key, None)
             return False, str(e)
 
-        def square_off_all(self):
+    def square_off_all(self):
         logs = []
         if not self.connected:
             return False, ["Broker not connected"]
