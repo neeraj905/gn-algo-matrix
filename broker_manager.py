@@ -72,7 +72,7 @@ class MultiBrokerHandler:
         except Exception as e:
             return False, str(e)
 
-        def get_balance(self):
+     def get_balance(self):
         if not self.connected:
             return 0.0
         try:
@@ -210,7 +210,7 @@ class MultiBrokerHandler:
             self.order_locks.pop(lock_key, None)
             return False, str(e)
 
-        def square_off_all(self):
+    def square_off_all(self):
         logs = []
         if not self.connected:
             return False, ["Broker not connected"]
