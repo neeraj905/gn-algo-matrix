@@ -89,7 +89,7 @@ css_code = """<style>
 [data-stale='true']{opacity:1 !important;transition:none !important;}
 .stApp{background-color:#0F172A;color:#F8FAFC;}
 [data-stale='true'],[data-testid='stVerticalBlock'],.element-container{opacity:1!important;transition:none!important;filter:none!important;}
-header[data-testid='stHeader'],[data-testid='stToolbar'],[data-testid='stDecoration']{display:none!important;}
+
 pre, code,label p,[data-testid="stRadio"] label p {color:#F8FAFC !important; font-weight:600 !important;}
 [data-testid="stMetricValue"] div {color:#38BDF8 !important; font-weight:700 !important;}
 [data-testid="stMetricLabel"] p {color:#94A3B8 !important;}
