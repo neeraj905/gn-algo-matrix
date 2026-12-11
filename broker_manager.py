@@ -72,7 +72,7 @@ class MultiBrokerHandler:
         except Exception as e:
             return False, str(e)
 
-     def get_balance(self):
+    def get_balance(self):
         if not self.connected:
             return 0.0
         try:
@@ -102,7 +102,7 @@ class MultiBrokerHandler:
             pass
         return 0.0
 
-     def get_ltp(self, exchange, symbol, token):
+    def get_ltp(self, exchange, symbol, token):
         if not self.connected:
             return None
         try:
@@ -131,7 +131,7 @@ class MultiBrokerHandler:
             pass
         return None 
 
-     def place_limit_order(self, symbol, token, side, qty, price, exchange="NFO"):
+    def place_limit_order(self, symbol, token, side, qty, price, exchange="NFO"):
         if not self.connected:
             return False, "Broker Not Connected"
         lock_key = f"{symbol}_{side}"
@@ -210,7 +210,7 @@ class MultiBrokerHandler:
             self.order_locks.pop(lock_key, None)
             return False, str(e)
 
-     def square_off_all(self):
+    def square_off_all(self):
         logs = []
         if not self.connected:
             return False, ["Broker not connected"]
