@@ -89,7 +89,6 @@ class MultiBrokerHandler:
                 if res and res.get("data"):
                     return float(res["data"].get("availabelBalance", 0.0))
             elif self.broker_name == "Zerodha Kite":
-                header[data-testid='stHeader'],[data-testid='stToolbar'],[data-testid='stDecoration']{display:none!important;}
                 headers = {"X-Kite-Version": "3", "Authorization": f"token {self.creds['api_key']}:{self.creds['access_token']}"}
                 r = requests.get("https://kite.trade", headers=headers, timeout=5).json()
                 if r.get("status") == "success":
