@@ -116,6 +116,12 @@ class MultiBrokerHandler:
                 if res and res.get("status") == "success":
                     data = res.get("data", {}).get("NSE_FNO", {}).get(str(token), {})
                     return float(data.get("last_price", 0.0)) or None
+            elif self.broker_name == "Kotak Neo":
+                seg = "nse_fo" if exchange == "NFO" else ("bse_fo" if exchange == "BFO" else "nse_cm")
+                res = self.client.quotes(instrument_tokens=[{"instrument_token": str(token), "exchange_segment": seg}], quote_type="ltp")
+                if isinstance(res, list) and len(res) > 0:
+                    return float(res[0].get("ltp", 0.0)) or None
+                    
             elif self.broker_name == "Zerodha Kite":
                 headers = {"X-Kite-Version": "3", "Authorization": f"token {self.creds['api_key']}:{self.creds['access_token']}"}
                 inst = f"{exchange}:{symbol}"
