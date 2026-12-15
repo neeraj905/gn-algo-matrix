@@ -245,6 +245,18 @@ class MultiBrokerHandler:
                             px = round(ltp * 0.95 if side == "SELL" else ltp * 1.05, 2)
                             self.place_limit_order(p["tradingSymbol"], p["securityId"], side, abs(net), max(0.05, px))
                             logs.append(f"Dhan Exited {p['tradingSymbol']}")
+            elif self.broker_name == "Kotak Neo":
+                pos = self.client.positions()
+                if isinstance(pos, dict) and pos.get("data"):
+                    for p in pos["data"]:
+                        net = int(p.get("flBuyQty", 0)) - int(p.get("flSellQty", 0))
+                        if net != 0:
+                            side = "SELL" if net > 0 else "BUY"
+                            ltp = float(p.get("ltp", 10.0))
+                            px = round(ltp * 0.95 if side == "SELL" else ltp * 1.05, 2)
+                            self.place_limit_order(p["trdSym"], p.get("tok", ""), side, abs(net), max(0.05, px))
+                            logs.append(f"Kotak Exited {p['trdSym']}")
+
 
             elif self.broker_name == "Zerodha Kite":
                 headers = {"X-Kite-Version": "3", "Authorization": f"token {self.creds['api_key']}:{self.creds['access_token']}"}
