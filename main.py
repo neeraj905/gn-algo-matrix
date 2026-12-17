@@ -274,10 +274,19 @@ else:
         pe_ltp = handler.get_ltp(pe_contract["exchange"], pe_sym, pe_contract["token"]) if (handler and hasattr(handler, "get_ltp") and pe_contract) else None
 
         if st.session_state.trading_mode == "PAPER (Safe Test)" and spot:
+            step = INDEX_CONFIG[idx_name]["step"]
+            atm = round(spot / step) * step
+            lot = INDEX_CONFIG[idx_name]["lot_size"]
+            exch = INDEX_CONFIG[idx_name]["exch_seg"]
+            if not ce_contract:
+                ce_contract = {"symbol": f"{idx_name} {atm} CE (PAPER)", "token": "0000", "exchange": exch, "strike": atm, "lot_size": lot}
+            if not pe_contract:
+                pe_contract = {"symbol": f"{idx_name} {atm} PE (PAPER)", "token": "0000", "exchange": exch, "strike": atm, "lot_size": lot}
             if not ce_ltp:
                 ce_ltp = round(max(12.0, 24.0 + (chg_pct * 8.0)), 2)
             if not pe_ltp:
                 pe_ltp = round(max(12.0, 24.0 - (chg_pct * 8.0)), 2)
+                
 
         active = st.session_state.active_trades.get(idx_name)
         idx_pnl = 0.0
