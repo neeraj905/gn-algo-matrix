@@ -251,7 +251,7 @@ else:
     glitch_indices = []
 
     for idx_name in INDEX_CONFIG.keys():
-        spot, chg_pct = engine.get_live_spot_and_change(idx_name)
+        spot, chg_pct = engine.get_live_spot_and_change(idx_name, handler)
         prev_spot = st.session_state.prev_spots.get(idx_name, spot)
         if spot:
             st.session_state.prev_spots[idx_name] = spot
