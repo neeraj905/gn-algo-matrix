@@ -325,7 +325,7 @@ else:
                         else:
                             trigger_danger_alarm(f"ORDER FAILED ({chosen['symbol']}): {oid}")
 
-        status_line = f"ACTIVE: {active['symbol']} | P&L: ₹{idx_pnl:+.2f} | SL: ₹{active['sl']}" if active else f"Signal: {signal}"
+        status_line = f"🟢 BUY {active['symbol']} @ ₹{active['entry']} | Live: ₹{curr_ltp} | SL: ₹{active['sl']} | P&L: ₹{idx_pnl:+.2f}" if active else f"Signal: {signal}"
         st.markdown(f'<div class="idx-box"><div style="display:flex;justify-content:space-between;"><span style="font-weight:bold;color:#F8FAFC;">{idx_name}</span><span style="font-weight:bold;color:{num_color};">{spot or 0:,.2f} ({arrow} {chg_pct:+.2f}%)</span></div><div style="font-size:0.82rem;color:#94A3B8;margin-top:4px;">{ce_sym}: ₹{ce_ltp or 0} | {pe_sym}: ₹{pe_ltp or 0}</div><div style="font-size:0.8rem;color:#38BDF8;margin-top:4px;">{status_line}</div></div>', unsafe_allow_html=True)
 
     p_col1, p_col2 = st.columns(2)
