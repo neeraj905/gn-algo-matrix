@@ -264,7 +264,7 @@ else:
             glitch_indices.append(idx_name)
         elif is_idx_crash:
             crash_indices.append(f"{idx_name} ({chg_pct:+.2f}%)")
-        signal = engine.evaluate_signal(chg_pct)
+        signal = engine.ai_signal_filter(chg_pct, idx_name)
         if signal == "SIDEWAYS":
             sideways_count += 1
         ce_contract, pe_contract = engine.get_atm_option_contracts(idx_name, spot) if spot else (None, None)
