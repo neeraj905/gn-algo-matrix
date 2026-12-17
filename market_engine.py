@@ -159,3 +159,40 @@ class MultiIndexLiveEngine:
             return "BUY_CE"
         else:
             return "BUY_PE"
+    def ai_signal_filter(self, day_change_pct, index_name):
+        try:
+            cfg = INDEX_CONFIG[index_name]
+            hist = yf.Ticker(cfg["yf_ticker"]).history(period="2d", interval="5m")
+            if hist.empty or len(hist) < 22:
+                return self.evaluate_signal(day_change_pct)
+
+            close = hist["Close"]
+            ema9 = close.ewm(span=9, adjust=False).mean().iloc[-1]
+            ema21 = close.ewm(span=21, adjust=False).mean().iloc[-1]
+
+            delta = close.diff()
+            gain = delta.clip(lower=0).rolling(14).mean().iloc[-1]
+            loss = (-delta.clip(upper=0)).rolling(14).mean().iloc[-1]
+            rs = gain / loss if loss != 0 else 100
+            rsi = 100 - (100 / (1 + rs))
+
+            bull_score = 35 if day_change_pct >= 0.18 else 0
+            bear_score = 35 if day_change_pct <= -0.18 else 0
+
+            if ema9 > ema21:
+                bull_score += 35
+            elif ema9 < ema21:
+                bear_score += 35
+
+            if 52 <= rsi <= 72:
+                bull_score += 30
+            elif 28 <= rsi <= 48:
+                bear_score += 30
+
+            if bull_score >= 70:
+                return "BUY_CE"
+            elif bear_score >= 70:
+                return "BUY_PE"
+            return "SIDEWAYS"
+        except Exception:
+            return self.evaluate_signal(day_change_pct)
