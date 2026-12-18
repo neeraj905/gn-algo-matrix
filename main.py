@@ -38,6 +38,7 @@ st.session_state.realized_pnl = _v["realized_pnl"]
 st.session_state.scan_count += 1
 
 def add_log(msg):
+    log_event(msg)
     ts = ist_now.strftime("%H:%M:%S")
     st.session_state.logs.insert(0, f"[{ts}] {msg}")
     st.session_state.logs = st.session_state.logs[:100]
@@ -220,6 +221,7 @@ if menu_option == "🔑 Broker Account Settings":
                 st.rerun()
                 
 elif menu_option == "📜 Execution Logs":
+    render_vault_dashboard(
     st.subheader("📜 Live 1-Sec Scanner & Execution Logs")
     for log in st.session_state.logs or ["Abhi koi log nahi hai."]:
         st.text(log)
@@ -237,12 +239,14 @@ else:
         with b_c1:
             if not st.session_state.bot_running:
                 if st.button("▶️ START AUTO BOT", type="primary", use_container_width=True):
-                    st.session_state.bot_running = True
+                    st.session_state.bot_running = True  
+                    get_vault()["bot_running"] = True
                     add_log(f"🚀 Bot Started ({st.session_state.trading_mode})")
                     st.rerun()
             else:
                 if st.button("⏸️ STOP AUTO BOT", use_container_width=True):
                     st.session_state.bot_running = False
+                    get_vault()["bot_running"] = False
                     add_log("⏸️ Bot Stopped")
                     st.rerun()
         with b_c2:
@@ -313,6 +317,7 @@ else:
                         if not ok_exit:
                             trigger_danger_alarm(f"EXIT FAILED ({active['symbol']}): {exit_res}")
                     st.session_state.realized_pnl += idx_pnl
+                    record_closed_trade(idx_name, active["symbol"], active["side"], active["qty"], active["entry"], curr_ltp, idx_pnl, "5% SL Exit")
                     add_log(f"🛑 5% SL EXIT {active['symbol']} @ ₹{curr_ltp} | P&L: ₹{idx_pnl}")
                     del st.session_state.active_trades[idx_name]
                     active = None
