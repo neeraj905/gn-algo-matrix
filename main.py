@@ -6,6 +6,8 @@ from datetime import datetime, time as dtime, timezone, timedelta
 from broker_manager import MultiBrokerHandler
 from market_engine import MultiIndexLiveEngine, INDEX_CONFIG
 from streamlit_autorefresh import st_autorefresh
+from trade_vault import get_vault, log_event, record_closed_trade, render_vault_dashboard
+
 
 st.set_page_config(page_title="Algo Trading Portal - Institutional Shield", page_icon="🛡️", layout="centered")
 
@@ -27,6 +29,11 @@ defaults = {"broker_connected": False, "selected_broker": "Angel One", "creds": 
 for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
+_v = get_vault()
+st.session_state.bot_running = _v["bot_running"]
+st.session_state.active_trades = _v["active_trades"]
+st.session_state.realized_pnl = _v["realized_pnl"]
+
 
 st.session_state.scan_count += 1
 
