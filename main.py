@@ -221,7 +221,7 @@ if menu_option == "🔑 Broker Account Settings":
                 st.rerun()
                 
 elif menu_option == "📜 Execution Logs":
-    render_vault_dashboard(
+    render_vault_dashboard()
     st.subheader("📜 Live 1-Sec Scanner & Execution Logs")
     for log in st.session_state.logs or ["Abhi koi log nahi hai."]:
         st.text(log)
