@@ -70,6 +70,7 @@ def trigger_danger_alarm(reason):
 
 def trigger_capital_lock(reason):
     st.session_state.bot_running = False
+    get_vault()["bot_running"] = False
     st.session_state.capital_locked = True
     st.session_state.lock_reason = reason
     trigger_danger_alarm(f"CAPITAL LOCKED: {reason}")
@@ -77,6 +78,7 @@ def trigger_capital_lock(reason):
 
 def execute_emergency_square_off(reason="Emergency Button Pressed"):
     st.session_state.bot_running = False
+    get_vault()["bot_running"] = False
     st.session_state.capital_locked = True
     st.session_state.lock_reason = reason
     st.session_state.active_trades = {}
@@ -92,6 +94,10 @@ def execute_emergency_square_off(reason="Emergency Button Pressed"):
 
 if ist_now.time() >= dtime(15, 15) and st.session_state.bot_running:
     execute_emergency_square_off("03:15 PM Auto Market Close Square-Off")
+if is_market_open and st.session_state.capital_locked and "03:15 PM" in st.session_state.lock_reason:
+    st.session_state.capital_locked = False
+    st.session_state.lock_reason = ""
+    add_log("🔓 09:15 AM Market Open: Daily Lock Auto-Removed")
 
 css_code = """<style>
 [data-stale='true']{opacity:1 !important;transition:none !important;}
