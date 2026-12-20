@@ -332,7 +332,7 @@ else:
 
         used_budget = sum(t["entry"] * t["qty"] for t in st.session_state.active_trades.values())
         remaining_budget = max(0.0, risk_cap - used_budget)
-        if not active and st.session_state.bot_running and not st.session_state.capital_locked and (not is_glitch) and (not is_idx_crash) and (is_market_open or st.session_state.trading_mode == "PAPER (Safe Test)") and signal in ["BUY_CE", "BUY_PE"]:
+        if not active and st.session_state.bot_running and not st.session_state.capital_locked and (not is_glitch) and (not is_idx_crash) and is_market_open and signal in ["BUY_CE", "BUY_PE"]:
             if st.session_state.trading_mode == "LIVE REAL MONEY" and not has_min_capital:
                 add_log("⚠️ Minimum ₹5,000 balance nahi hai — order skipped.")
             else:
