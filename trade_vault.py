@@ -27,7 +27,7 @@ def record_closed_trade(index_name, symbol, side, qty, entry_px, exit_px, pnl, r
         "Time": ist_time_str(),
         "Index": index_name,
         "Contract": symbol,
-        "Type": side,
+        "Type": "🟢 CALL BUY" if side == "CE" else "🔴 PUT BUY",
         "Qty": qty,
         "Buy ₹": entry_px,
         "Sell ₹": exit_px,
@@ -59,7 +59,12 @@ def render_vault_dashboard():
     st.markdown("### 📜 Live Activity Logs")
     if vault["logs"]:
         for item in vault["logs"][:30]:
-            color = "#22C55E" if ("BUY" in item or "+" in item) else ("#EF4444" if ("EXIT" in item or "LOCK" in item or "-" in item) else "#38BDF8")
+            if "BUY_CE" in item or "CE (" in item or "P&L: ₹+" in item:
+                color = "#22C55E"
+            elif "BUY_PE" in item or "PE (" in item or "EXIT" in item or "LOCK" in item or "P&L: ₹-" in item:
+                color = "#EF4444"
+            else:
+                color = "#38BDF8"
             st.markdown(f"<div style='background:#1E293B;border-left:4px solid {color};padding:8px 12px;margin-bottom:6px;border-radius:6px;color:#F8FAFC;font-size:0.85rem;'>{item}</div>", unsafe_allow_html=True)
     else:
         st.info("Abhi koi activity log nahi hai.")
