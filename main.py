@@ -81,7 +81,14 @@ def execute_emergency_square_off(reason="Emergency Button Pressed"):
     get_vault()["bot_running"] = False
     st.session_state.capital_locked = True
     st.session_state.lock_reason = reason
-    st.session_state.active_trades = {}
+    for _idx, _t in list(st.session_state.active_trades.items()):
+        _exit_px = _t.get("highest", _t["entry"])
+        _pnl = round((_exit_px - _t["entry"]) * _t["qty"], 2)
+        st.session_state.realized_pnl += _pnl
+        record_closed_trade(_idx, _t["symbol"], _t["side"], _t["qty"], _t["entry"], _exit_px, _pnl, reason)
+        add_log(f"🏁 AUTO CLOSE {_t['symbol']} @ ₹{_exit_px} | P&L: ₹{_pnl:+.2f}")
+    st.session_state.active_trades.clear()
+    get_vault()["active_trades"].clear()
     trigger_danger_alarm(reason)
     add_log(f"🚨 EMERGENCY EXIT ALL: {reason}")
     if st.session_state.broker_connected and st.session_state.broker_handler:
@@ -92,7 +99,7 @@ def execute_emergency_square_off(reason="Emergency Button Pressed"):
         else:
             add_log("✅ Paper Trading positions closed safely.")
 
-if ist_now.time() >= dtime(15, 15) and st.session_state.bot_running:
+if ist_now.time() >= dtime(15, 15) and (st.session_state.bot_running or len(st.session_state.active_trades) > 0):
     execute_emergency_square_off("03:15 PM Auto Market Close Square-Off")
 if is_market_open and st.session_state.capital_locked and "03:15 PM" in st.session_state.lock_reason:
     st.session_state.capital_locked = False
@@ -348,6 +355,7 @@ else:
                             order_ok, oid = handler.place_limit_order(chosen["symbol"], chosen["token"], "BUY", qty, round(entry_ltp * 1.02, 2), chosen["exchange"])
                         if order_ok:
                             st.session_state.active_trades[idx_name] = {"side": "CE" if signal == "BUY_CE" else "PE", "symbol": chosen["symbol"], "token": chosen["token"], "exchange": chosen["exchange"], "entry": entry_ltp, "highest": entry_ltp, "sl": round(entry_ltp * 0.95, 2), "qty": qty, "order_id": oid}
+                            get_vault()["active_trades"][idx_name] = st.session_state.active_trades[idx_name]
                             add_log(f"🟢 {signal} {chosen['symbol']} x{qty} @ ₹{entry_ltp}")
                         else:
                             trigger_danger_alarm(f"ORDER FAILED ({chosen['symbol']}): {oid}")
