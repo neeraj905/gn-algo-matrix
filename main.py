@@ -186,6 +186,7 @@ if menu_option != "🔑 Broker Account Settings":
 if menu_option == "🔑 Broker Account Settings":
     st.subheader("⚙️ Trading Mode & Risk Limits")
     st.session_state.trading_mode = st.radio("Trading Mode", ["PAPER (Safe Test)", "LIVE REAL MONEY"], index=0 if st.session_state.trading_mode == "PAPER (Safe Test)" else 1, horizontal=True)
+    get_vault()["trading_mode"] = st.session_state.trading_mode
     st.session_state.lots_per_index = st.number_input("Lots Per Index", min_value=1, max_value=20, value=int(st.session_state.lots_per_index))
     st.session_state.max_loss_limit = st.number_input("Max Daily Loss Alarm Limit (₹)", value=float(st.session_state.max_loss_limit), step=100.0)
     st.markdown("---")
