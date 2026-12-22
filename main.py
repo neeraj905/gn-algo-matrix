@@ -224,6 +224,8 @@ if menu_option == "🔑 Broker Account Settings":
                 st.session_state.selected_broker = chosen_broker
                 st.session_state.creds = new_creds
                 st.session_state.broker_handler = handler
+                get_vault()["broker_handler"] = handler
+                get_vault()["trading_mode"] = st.session_state.trading_mode
                 b64_vault = base64.urlsafe_b64encode(json.dumps({"broker_name": chosen_broker, "creds": new_creds}).encode()).decode()
                 components.html(f"<script>localStorage.setItem('algo_pro_vault', '{b64_vault}');</script>", height=0)
                 add_log(f"✅ Connected: {chosen_broker} ({new_creds.get('client_id', '')})")
