@@ -8,6 +8,8 @@ from market_engine import MultiIndexLiveEngine, INDEX_CONFIG
 from streamlit_autorefresh import st_autorefresh
 from trade_vault import get_vault, log_event, record_closed_trade, render_vault_dashboard
 from device_guard import init_device_id
+from security_daemon import start_background_security_daemon
+start_background_security_daemon()
 
 
 st.set_page_config(page_title="Algo Trading Portal - Institutional Shield", page_icon="🛡️", layout="centered")
@@ -32,6 +34,9 @@ for k, v in defaults.items():
         st.session_state[k] = v
 init_device_id()
 _v = get_vault()
+st.session_state.capital_locked = _v.get("capital_locked", st.session_state.capital_locked)
+st.session_state.lock_reason = _v.get("lock_reason", st.session_state.lock_reason)
+
 st.session_state.bot_running = _v["bot_running"]
 st.session_state.active_trades = _v["active_trades"]
 st.session_state.realized_pnl = _v["realized_pnl"]
