@@ -1,8 +1,10 @@
 import streamlit as st
 from datetime import datetime, timezone, timedelta
+from device_guard import get_private_vault
 
 @st.cache_resource
 def get_vault():
+    return get_private_vault()
     return {
         "bot_running": False,
         "active_trades": {},
