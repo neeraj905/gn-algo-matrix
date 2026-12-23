@@ -300,6 +300,7 @@ else:
     for idx_name in INDEX_CONFIG.keys():
         spot, chg_pct = engine.get_live_spot_and_change(idx_name, handler)
         prev_spot = st.session_state.prev_spots.get(idx_name, spot)
+        spot = spot or prev_spot
         if spot:
             st.session_state.prev_spots[idx_name] = spot
         tick_up = (spot >= prev_spot) if (spot and prev_spot) else True
