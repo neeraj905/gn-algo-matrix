@@ -38,7 +38,7 @@ for k, v in defaults.items():
 # init_device_id()
 start_autonomous_engine()
 _v = get_vault()
-restore_vault_and_broker(_v)
+# restore_vault_and_broker(_v)
 st.session_state.capital_locked = _v.get("capital_locked", st.session_state.capital_locked)
 st.session_state.lock_reason = _v.get("lock_reason", st.session_state.lock_reason)
 
