@@ -114,6 +114,7 @@ if is_market_open and st.session_state.capital_locked and "03:15 PM" in st.sessi
     st.session_state.capital_locked = False
     st.session_state.lock_reason = ""
     add_log("🔓 09:15 AM Market Open: Daily Lock Auto-Removed")
+st_autorefresh(interval=2000, key="live_market_heartbeat")
 
 css_code = """<style>
 [data-stale='true']{opacity:1 !important;transition:none !important;}
@@ -126,6 +127,7 @@ pre, code,label p,[data-testid="stRadio"] label p {color:#F8FAFC !important; fon
 .shield-box{background:linear-gradient(135deg,#1E293B 0%,#0F172A 100%);border:1px solid #334155;border-left:4px solid #38BDF8;border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);}
 .danger-beacon{background:linear-gradient(90deg,#7F1D1D,#991B1B);border:2px solid #EF4444;color:#FECACA;padding:14px;border-radius:12px;text-align:center;font-weight:bold;margin-bottom:14px;}
 .idx-box{background:#1E293B;border:1px solid #334155;border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+button[kind="secondary"] p {color:#0F172A !important; font-weight:700 !important;}
 </style>"""
 st.markdown(css_code, unsafe_allow_html=True)
 
