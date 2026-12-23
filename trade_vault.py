@@ -1,5 +1,6 @@
 import streamlit as st
 from datetime import datetime, timezone, timedelta
+from disk_vault import save_to_disk
 from device_guard import get_private_vault
 
 @st.cache_resource
@@ -36,6 +37,7 @@ def record_closed_trade(index_name, symbol, side, qty, entry_px, exit_px, pnl, r
         "P&L ₹": round(pnl, 2),
         "Status": reason
     })
+    save_to_disk(vault)
 
 def render_vault_dashboard():
     vault = get_vault()
