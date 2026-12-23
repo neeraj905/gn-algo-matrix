@@ -1,6 +1,7 @@
 import streamlit as st
 from datetime import datetime, timezone, timedelta
 from disk_vault import save_to_disk
+from phone_guard import get_my_phone_vault, save_all_phone_vaults
 from device_guard import get_private_vault
 
 @st.cache_resource
