@@ -307,6 +307,9 @@ else:
         snap = get_vault().get("live_snapshot", {}).get(idx_name)
         if snap:
             spot, chg_pct = snap["spot"], snap["chg_pct"]
+            signal, ce_ltp, pe_ltp = snap["signal"], snap["ce_ltp"], snap["pe_ltp"]
+            ce_contract, pe_contract = None, None
+
         else:
             spot, chg_pct = engine.get_live_spot_and_change(idx_name, handler)
         # spot, chg_pct = engine.get_live_spot_and_change(idx_name, handler)
@@ -323,6 +326,7 @@ else:
             glitch_indices.append(idx_name)
         elif is_idx_crash:
             crash_indices.append(f"{idx_name} ({chg_pct:+.2f}%)")
+        if not snap:
         signal = engine.ai_signal_filter(chg_pct, idx_name)
         if signal == "SIDEWAYS":
             sideways_count += 1
