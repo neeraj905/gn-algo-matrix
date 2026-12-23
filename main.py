@@ -9,6 +9,8 @@ from streamlit_autorefresh import st_autorefresh
 from trade_vault import get_vault, log_event, record_closed_trade, render_vault_dashboard
 from device_guard import init_device_id
 from disk_vault import restore_vault_and_broker, save_to_disk
+from phone_guard import get_my_phone_vault, save_all_phone_vaults
+from autonomous_engine import start_autonomous_engine
 from security_daemon import start_background_security_daemon
 start_background_security_daemon()
 
@@ -33,7 +35,8 @@ defaults = {"broker_connected": False, "selected_broker": "Angel One", "creds": 
 for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
-init_device_id()
+# init_device_id()
+start_autonomous_engine()
 _v = get_vault()
 restore_vault_and_broker(_v)
 st.session_state.capital_locked = _v.get("capital_locked", st.session_state.capital_locked)
@@ -235,7 +238,8 @@ if menu_option == "🔑 Broker Account Settings":
                 get_vault()["selected_broker"] = chosen_broker
                 get_vault()["creds"] = new_creds
                 save_to_disk(get_vault())
-        
+                save_all_phone_vaults()
+
                 b64_vault = base64.urlsafe_b64encode(json.dumps({"broker_name": chosen_broker, "creds": new_creds}).encode()).decode()
                 components.html(f"<script>localStorage.setItem('algo_pro_vault', '{b64_vault}');</script>", height=0)
                 add_log(f"✅ Connected: {chosen_broker} ({new_creds.get('client_id', '')})")
@@ -254,6 +258,8 @@ if menu_option == "🔑 Broker Account Settings":
                 get_vault()["creds"] = {}
                 get_vault()["broker_handler"] = None
                 save_to_disk(get_vault())
+                get_vault()["trading_mode"] = st.session_state.trading_mode
+                save_all_phone_vaults()
                 st.rerun()
                 
 elif menu_option == "📜 Execution Logs":
