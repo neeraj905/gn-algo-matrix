@@ -8,6 +8,7 @@ from market_engine import MultiIndexLiveEngine, INDEX_CONFIG
 from streamlit_autorefresh import st_autorefresh
 from trade_vault import get_vault, log_event, record_closed_trade, render_vault_dashboard
 from device_guard import init_device_id
+from disk_vault import restore_vault_and_broker, save_to_disk
 from security_daemon import start_background_security_daemon
 start_background_security_daemon()
 
@@ -34,6 +35,7 @@ for k, v in defaults.items():
         st.session_state[k] = v
 init_device_id()
 _v = get_vault()
+restore_vault_and_broker(_v)
 st.session_state.capital_locked = _v.get("capital_locked", st.session_state.capital_locked)
 st.session_state.lock_reason = _v.get("lock_reason", st.session_state.lock_reason)
 
@@ -227,6 +229,11 @@ if menu_option == "🔑 Broker Account Settings":
                 st.session_state.broker_handler = handler
                 get_vault()["broker_handler"] = handler
                 get_vault()["trading_mode"] = st.session_state.trading_mode
+                get_vault()["broker_connected"] = True
+                get_vault()["selected_broker"] = chosen_broker
+                get_vault()["creds"] = new_creds
+                save_to_disk(get_vault())
+        
                 b64_vault = base64.urlsafe_b64encode(json.dumps({"broker_name": chosen_broker, "creds": new_creds}).encode()).decode()
                 components.html(f"<script>localStorage.setItem('algo_pro_vault', '{b64_vault}');</script>", height=0)
                 add_log(f"✅ Connected: {chosen_broker} ({new_creds.get('client_id', '')})")
@@ -241,6 +248,10 @@ if menu_option == "🔑 Broker Account Settings":
                 st.session_state.broker_connected = False
                 st.session_state.creds = {}
                 st.session_state.broker_handler = None
+                get_vault()["broker_connected"] = False
+                get_vault()["creds"] = {}
+                get_vault()["broker_handler"] = None
+                save_to_disk(get_vault())
                 st.rerun()
                 
 elif menu_option == "📜 Execution Logs":
