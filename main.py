@@ -114,7 +114,7 @@ if is_market_open and st.session_state.capital_locked and "03:15 PM" in st.sessi
     st.session_state.capital_locked = False
     st.session_state.lock_reason = ""
     add_log("🔓 09:15 AM Market Open: Daily Lock Auto-Removed")
-st_autorefresh(interval=2000, key="live_market_heartbeat")
+st_autorefresh(interval=4000, key="live_market_heartbeat")
 
 css_code = """<style>
 [data-stale='true']{opacity:1 !important;transition:none !important;}
