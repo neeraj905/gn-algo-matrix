@@ -6,6 +6,7 @@ from device_guard import get_private_vault
 
 @st.cache_resource
 def get_vault():
+    return get_my_phone_vault()
     return get_private_vault()
     return {
         "bot_running": False,
@@ -78,4 +79,5 @@ def render_vault_dashboard():
         vault["realized_pnl"] = 0.0
         vault["trade_history"] = []
         vault["logs"] = []
+        save_all_phone_vaults()
         st.rerun()
