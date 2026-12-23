@@ -304,7 +304,12 @@ else:
     glitch_indices = []
 
     for idx_name in INDEX_CONFIG.keys():
-        spot, chg_pct = engine.get_live_spot_and_change(idx_name, handler)
+        snap = get_vault().get("live_snapshot", {}).get(idx_name)
+        if snap:
+            spot, chg_pct = snap["spot"], snap["chg_pct"]
+        else:
+            spot, chg_pct = engine.get_live_spot_and_change(idx_name, handler)
+        # spot, chg_pct = engine.get_live_spot_and_change(idx_name, handler)
         prev_spot = st.session_state.prev_spots.get(idx_name, spot)
         spot = spot or prev_spot
         if spot:
