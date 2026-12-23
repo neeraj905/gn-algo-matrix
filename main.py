@@ -326,7 +326,7 @@ else:
             glitch_indices.append(idx_name)
         elif is_idx_crash:
             crash_indices.append(f"{idx_name} ({chg_pct:+.2f}%)")
-        if not snap:
+        # if not snap:
         signal = engine.ai_signal_filter(chg_pct, idx_name)
         if signal == "SIDEWAYS":
             sideways_count += 1
