@@ -121,7 +121,7 @@ def _autonomous_worker():
                                 save_all_phone_vaults()
                                 active = None
                                 idx_pnl = 0.0
-                                f active and curr_ltp > active["highest"]:
+                            elif active and curr_ltp > active["highest"]:
 
                         
                                 active["highest"] = curr_ltp
@@ -129,7 +129,7 @@ def _autonomous_worker():
                                 if new_sl > active["sl"]:
                                     active["sl"] = new_sl
                                     _bg_log(vault, f"📈 TRAIL SL UP {active['symbol']}: ₹{new_sl}")
-                            if curr_ltp <= active["sl"]:
+                            if active and curr_ltp <= active["sl"]:
                                 if mode == "LIVE REAL MONEY" and handler:
                                     handler.place_order(active["exchange"], active["symbol"], active["token"], "SELL", active["qty"], curr_ltp)
                                 _bg_close_trade(vault, idx_name, active, curr_ltp, "5% SL Exit")
