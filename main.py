@@ -11,6 +11,7 @@ from device_guard import init_device_id
 from disk_vault import restore_vault_and_broker, save_to_disk
 from phone_guard import get_my_phone_vault, save_all_phone_vaults
 from autonomous_engine import start_autonomous_engine
+from multi_broker_vault import save_broker_profile, render_saved_brokers_manager
 from security_daemon import start_background_security_daemon
 start_background_security_daemon()
 
