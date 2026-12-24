@@ -26,19 +26,22 @@ def save_all_phone_vaults():
     except Exception:
         pass
 
-import streamlit.components.v1 as components
-
 def get_phone_id():
-    if "phone_id" not in st.session_state:
+    if "phone_id" in st.session_state and st.session_state.phone_id:
+        pid = st.session_state.phone_id
+    else:
         qp = st.query_params.get("pid")
+        ck = st.context.cookies.get("algo_pid") if hasattr(st, "context") else None
         if qp:
-            st.session_state.phone_id = str(qp)
+            pid = str(qp)
+        elif ck:
+            pid = str(ck)
         else:
-            new_id = "PH_" + uuid.uuid4().hex[:10].upper()
-            st.session_state.phone_id = new_id
-            st.query_params["pid"] = new_id
-    pid = st.session_state.phone_id
-    components.html(f"<script>if(!window.parent.location.search.includes('pid=')){{window.parent.history.replaceState(null,'','?pid={pid}');}}</script>", height=0)
+            pid = "PH_" + uuid.uuid4().hex[:10].upper()
+        st.session_state.phone_id = pid
+
+    if st.query_params.get("pid") != pid:
+        st.query_params["pid"] = pid
     return pid
 
 def get_my_phone_vault():
