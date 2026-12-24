@@ -111,6 +111,16 @@ def _autonomous_worker():
                         curr_ltp = ce_ltp if active["side"] == "CE" else pe_ltp
                         if curr_ltp:
                             idx_pnl = round((curr_ltp - active["entry"]) * active["qty"], 2)
+                            f_check = analyze_present_and_future(idx_name, spot, chg_pct, signal, active_trade=active, current_ltp=curr_ltp)
+                            if f_check["emergency_exit_now"]:
+                                if mode == "LIVE REAL MONEY" and handler:
+                                    handler.place_order(active["exchange"], active["symbol"], active["token"], "SELL", active["qty"], curr_ltp)
+                                _bg_close_trade(vault, idx_name, active, curr_ltp, f_check["exit_reason"])
+                                del vault["active_trades"][idx_name]
+                                lock_single_index(idx_name, seconds=300)
+                                save_all_phone_vaults()
+                                active = None
+                                idx_pnl = 0.0
                             if curr_ltp > active["highest"]:
                                 active["highest"] = curr_ltp
                                 new_sl = round(curr_ltp * 0.95, 2)
