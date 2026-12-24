@@ -2,6 +2,7 @@ import threading
 import time
 from datetime import datetime, time as dtime, timezone, timedelta
 import streamlit as st
+from future_predictor import analyze_present_and_future, lock_single_index
 from phone_guard import get_all_phone_vaults, save_all_phone_vaults
 from market_engine import MultiIndexLiveEngine, INDEX_CONFIG
 from broker_manager import MultiBrokerHandler
