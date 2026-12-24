@@ -204,6 +204,7 @@ if menu_option == "🔑 Broker Account Settings":
     st.session_state.lots_per_index = st.number_input("Lots Per Index", min_value=1, max_value=20, value=int(st.session_state.lots_per_index))
     st.session_state.max_loss_limit = st.number_input("Max Daily Loss Alarm Limit (₹)", value=float(st.session_state.max_loss_limit), step=100.0)
     st.markdown("---")
+    render_saved_brokers_manager()
     st.subheader("🔑 Select & Connect Your Broker")
     brokers_list = ["Angel One", "Kotak Neo", "Dhan", "Zerodha Kite", "Upstox"]
     default_idx = brokers_list.index(st.session_state.selected_broker) if st.session_state.selected_broker in brokers_list else 0
@@ -246,6 +247,7 @@ if menu_option == "🔑 Broker Account Settings":
                 get_vault()["creds"] = new_creds
                 save_to_disk(get_vault())
                 save_all_phone_vaults()
+                save_broker_profile(chosen_broker, new_creds, handler)
 
                 b64_vault = base64.urlsafe_b64encode(json.dumps({"broker_name": chosen_broker, "creds": new_creds}).encode()).decode()
                 components.html(f"<script>localStorage.setItem('algo_pro_vault', '{b64_vault}');</script>", height=0)
