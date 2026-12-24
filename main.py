@@ -45,6 +45,12 @@ st.session_state.lock_reason = _v.get("lock_reason", st.session_state.lock_reaso
 st.session_state.bot_running = _v["bot_running"]
 st.session_state.active_trades = _v["active_trades"]
 st.session_state.realized_pnl = _v["realized_pnl"]
+if not st.session_state.broker_connected and _v.get("broker_connected") and _v.get("creds"):
+    st.session_state.broker_connected = True
+    st.session_state.selected_broker = _v.get("selected_broker", "Angel One")
+    st.session_state.creds = _v.get("creds", {})
+    if _v.get("broker_handler"):
+        st.session_state.broker_handler = _v["broker_handler"]
 
 
 st.session_state.scan_count += 1
@@ -55,7 +61,7 @@ def add_log(msg):
     st.session_state.logs.insert(0, f"[{ts}] {msg}")
     st.session_state.logs = st.session_state.logs[:100]
 
-components.html("<script>const saved=localStorage.getItem('algo_pro_vault');if(saved&&!window.parent.location.search.includes('vault=')){const u=new URL(window.parent.location.href);u.searchParams.set('vault',saved);window.parent.location.replace(u.toString());}</script>", height=0)
+# components.html("<script>const saved=localStorage.getItem('algo_pro_vault');if(saved&&!window.parent.location.search.includes('vault=')){const u=new URL(window.parent.location.href);u.searchParams.set('vault',saved);window.parent.location.replace(u.toString());}</script>", height=0)
 
 if not st.session_state.broker_connected and ("vault" in st.query_params or "session" in st.query_params):
     try:
