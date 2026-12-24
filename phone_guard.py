@@ -28,13 +28,8 @@ def save_all_phone_vaults():
 
 def get_phone_id():
     if "phone_id" not in st.session_state:
-        qp = st.query_params.get("pid")
-        if qp:
-            st.session_state.phone_id = str(qp)
-        else:
-            new_id = "PH_" + uuid.uuid4().hex[:10].upper()
-            st.session_state.phone_id = new_id
-            st.query_params["pid"] = new_id
+        new_id = "PH_" + uuid.uuid4().hex[:10].upper()
+        st.session_state.phone_id = new_id
     return st.session_state.phone_id
 
 def get_my_phone_vault():
