@@ -174,7 +174,10 @@ else:
     user_sub = "Upar '🔑 Broker Account Settings' par tap karke apna broker jodein"
 
 st.markdown(f'<div class="shield-box"><div style="font-size:0.75rem;color:#94A3B8;">ACTIVE USER & BROKER</div><div style="font-size:1.1rem;font-weight:bold;color:#F8FAFC;">👤 {user_title}</div><div style="font-size:0.85rem;color:#38BDF8;">{user_sub}</div></div>', unsafe_allow_html=True)
-
+if ist_now.strftime("%Y-%m-%d") in {"2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03", "2026-04-14", "2026-05-01", "2026-08-15", "2026-09-14", "2026-10-02", "2026-10-20", "2026-11-08", "2026-11-24", "2026-12-25"}:
+    is_market_open = False
+    market_msg = "Market Closed (NSE/BSE Exchange Holiday)"
+    
 if is_market_open:
     st.success(f"🟢 {market_msg}")
 else:
@@ -280,6 +283,13 @@ elif menu_option == "📜 Execution Logs":
 
 else:
     st.subheader("📡 1-Second Live Market Scanner (All 5 Indices)")
+    c_sl, c_tg = st.columns(2)
+    sl_val = c_sl.number_input("🛡️ Trailing SL % (Default 5%)", min_value=2.0, max_value=50.0, value=float(get_vault().get("custom_sl_pct", 5.0)), step=1.0)
+    tg_val = c_tg.number_input("🎯 Profit Target %", min_value=5.0, max_value=200.0, value=float(get_vault().get("custom_target_pct", 30.0)), step=5.0)
+    if sl_val != get_vault().get("custom_sl_pct") or tg_val != get_vault().get("custom_target_pct"):
+        get_vault()["custom_sl_pct"] = sl_val
+        get_vault()["custom_target_pct"] = tg_val
+        save_all_phone_vaults()      
     if st.session_state.capital_locked:
         st.error(f"🔒 CAPITAL LOCKED: {st.session_state.lock_reason}")
         if st.button("🔓 Unlock Capital", use_container_width=True):
