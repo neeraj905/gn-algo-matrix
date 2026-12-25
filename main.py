@@ -183,7 +183,8 @@ if is_market_open:
 else:
     st.warning(f"🟠 {market_msg}")
 
-real_bal = st.session_state.broker_handler.get_balance() if st.session_state.broker_connected else 5000.0
+# real_bal = st.session_state.broker_handler.get_balance() if st.session_state.broker_connected else 5000.0
+real_bal = st.session_state.broker_handler.get_live_funds() if (st.session_state.broker_connected and st.session_state.broker_handler and is_market_open) else 10000.0
 total_balance = (10000.0 + st.session_state.realized_pnl) if st.session_state.trading_mode == "PAPER (Safe Test)" else real_bal
 
 risk_cap = total_balance * 0.50
