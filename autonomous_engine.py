@@ -142,7 +142,7 @@ def _autonomous_worker():
                     unrealized += idx_pnl
 
                     # New Order Execution in Background (Even when phone/app is closed)
-                       signal = analyze_present_and_future(idx_name, spot, chg_pct, signal)["final_signal"]
+                    signal = analyze_present_and_future(idx_name, spot, chg_pct, signal)["final_signal"]
 
                     if not active and vault.get("bot_running") and not vault.get("capital_locked") and is_open and abs(chg_pct) < 8.0 and signal in ["BUY_CE", "BUY_PE"]:
                         chosen = ce_c if signal == "BUY_CE" else pe_c
