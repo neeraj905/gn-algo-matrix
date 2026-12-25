@@ -174,7 +174,7 @@ else:
     user_sub = "Upar '🔑 Broker Account Settings' par tap karke apna broker jodein"
 
 st.markdown(f'<div class="shield-box"><div style="font-size:0.75rem;color:#94A3B8;">ACTIVE USER & BROKER</div><div style="font-size:1.1rem;font-weight:bold;color:#F8FAFC;">👤 {user_title}</div><div style="font-size:0.85rem;color:#38BDF8;">{user_sub}</div></div>', unsafe_allow_html=True)
-if ist_now().strftime("%Y-%m-%d") in {"2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03", "2026-04-14", "2026-05-01", "2026-08-15", "2026-09-14", "2026-10-02", "2026-10-20", "2026-11-08", "2026-11-24", "2026-12-25"}:
+if ist_now.strftime("%Y-%m-%d") in {"2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03", "2026-04-14", "2026-05-01", "2026-08-15", "2026-09-14", "2026-10-02", "2026-10-20", "2026-11-08", "2026-11-24", "2026-12-25"}:
     is_market_open = False
     market_msg = "Market Closed (NSE/BSE Exchange Holiday)"
     
