@@ -13,6 +13,7 @@ from phone_guard import get_my_phone_vault, save_all_phone_vaults
 from autonomous_engine import start_autonomous_engine
 from multi_broker_vault import save_broker_profile, render_saved_brokers_manager
 from security_daemon import start_background_security_daemon
+from future_predictor import analyze_present_and_future
 start_background_security_daemon()
 
 
