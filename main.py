@@ -14,6 +14,7 @@ from autonomous_engine import start_autonomous_engine
 from multi_broker_vault import save_broker_profile, render_saved_brokers_manager
 from security_daemon import start_background_security_daemon
 from future_predictor import analyze_present_and_future
+from system_doctor import render_system_health_panel
 start_background_security_daemon()
 
 
@@ -438,6 +439,8 @@ else:
         st.rerun()
 
 st.markdown("<div style='text-align:center;color:#64748B;font-size:0.75rem;margin-top:16px;'>🛡️ Institutional Shield • Algo Trading Portal</div>", unsafe_allow_html=True)
+render_system_health_panel()
+
 
 
 
