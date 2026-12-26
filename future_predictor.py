@@ -1,4 +1,5 @@
 import time
+import math
 import streamlit as st
 
 @st.cache_resource
@@ -29,6 +30,23 @@ def analyze_present_and_future(idx_name, current_spot, chg_pct, base_signal, act
         ticks_map[idx_name] = []
 
     hist = ticks_map[idx_name]
+    is_glitch = (
+        current_spot is None
+        or math.isnan(float(current_spot))
+        or float(current_spot) <= 100
+        or abs(float(chg_pct)) >= 8.0
+        or (len(hist) >= 1 and hist[-1][1] > 0 and abs((float(current_spot) - hist[-1][1]) / hist[-1][1]) * 100.0 >= 1.2)
+    )
+    if is_glitch:
+        lock_single_index(idx_name, seconds=600)
+        return {
+            "future": "☣️ AUTO-EXTENDING LOCK: Gadbad jaari hai, jab tak normal nahi hoga lock nahi khulega!",
+            "future_score": 0,
+            "allow_trade": False,
+            "final_signal": "SIDEWAYS",
+            "emergency_exit_now": True if active_trade else False,
+            "exit_reason": "☣️ Virus / Flash Spike Auto-Lock Exit"
+        }
     hist.append((now, float(current_spot)))
     # Pichhle 2.5 minute ki live raftar track karein
     hist[:] = [x for x in hist if now - x[0] <= 150]
