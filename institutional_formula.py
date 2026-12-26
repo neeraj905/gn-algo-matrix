@@ -79,6 +79,5 @@ def run_4_layer_broker_formula(spot_history, current_spot, base_signal):
         "consensus_signal": final_sig,
         "power_score": score,
         "broker_action": action_msg,
-        "force_exit": force_ex
-        it
+        "force_exit": force_exit
     }
