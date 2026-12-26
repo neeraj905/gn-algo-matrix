@@ -1,5 +1,6 @@
 import time
 import math
+from institutional_formula import run_4_layer_broker_formula
 import streamlit as st
 
 @st.cache_resource
@@ -138,6 +139,17 @@ def analyze_present_and_future(idx_name, current_spot, chg_pct, base_signal, act
         future_txt = "⏸️ FUTURE SIDEWAYS: Market abhi shant hai, sahi trend ka intezar"
         score = 45
         allow = False
+    inst = run_4_layer_broker_formula(hist, current_spot, base_signal if allow else "SIDEWAYS")
+    if inst["force_exit"] and active_trade:
+        emergency_exit = True
+        exit_reason = inst["broker_action"]
+    if allow and inst["consensus_signal"] == "SIDEWAYS":
+        allow = False
+        future_txt = inst["broker_action"]
+        score = inst["power_score"]
+    elif allow:
+        future_txt = f"{future_txt} | {inst['broker_action']}"
+        score = max(score, inst["power_score"])
 
     return {
         "future": future_txt,
