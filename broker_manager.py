@@ -33,7 +33,7 @@ class MultiBrokerHandler:
             if self.broker_name == "Angel One":
                 if not SmartConnect:
                     return False, "smartapi-python missing"
-                self.client = SmartConnect(api_key=self.creds["api_key"])
+                self.client = SmartConnect(api_key=self.creds["api_key"]), timeout=20)
                 totp = pyotp.TOTP(self.creds["totp_secret"]).now()
                 data = self.client.generateSession(self.creds["client_id"], self.creds["password"], totp)
                 if data and data.get("status"):
