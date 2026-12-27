@@ -42,7 +42,7 @@ def _autonomous_worker():
             is_weekday = now.weekday() < 5
             if now.strftime("%Y-%m-%d") in {"2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03", "2026-04-14", "2026-05-01", "2026-08-15", "2026-09-14", "2026-10-02", "2026-10-20", "2026-11-08", "2026-11-24", "2026-12-25"}:
                 is_weekday = False
-            is_open = is_weekday and (dtime(9, 15) <= curr_t < dtime(15, 15))
+            is_open = is_weekday and (dtime(9, 25) <= curr_t < dtime(15, 10))
 
             all_v = get_all_phone_vaults()
             for pid, vault in list(all_v.items()):
@@ -64,7 +64,7 @@ def _autonomous_worker():
                     save_all_phone_vaults()
 
                 # 03:15 PM Auto Square-Off & Lock (Bina Phone Khole)
-                if is_weekday and curr_t >= dtime(15, 15):
+                if is_weekday and curr_t >= dtime(15, 10):
                     if vault.get("bot_running") or len(vault.get("active_trades", {})) > 0:
                         if mode == "LIVE REAL MONEY" and handler and getattr(handler, "connected", False):
                             handler.square_off_all()
