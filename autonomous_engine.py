@@ -115,6 +115,8 @@ def _autonomous_worker():
                             idx_pnl = round((curr_ltp - active["entry"]) * active["qty"], 2)
                             f_check = analyze_present_and_future(idx_name, spot, chg_pct, signal, active_trade=active, current_ltp=curr_ltp)
                             if f_check["emergency_exit_now"]:
+                                if handler:
+                                handler.cancel_sl_order(active.get("sl_order_id"), is_paper=(mode != "LIVE REAL MONEY"))
                                 if mode == "LIVE REAL MONEY" and handler:
                                     handler.place_order(active["exchange"], active["symbol"], active["token"], "SELL", active["qty"], curr_ltp)
                                 _bg_close_trade(vault, idx_name, active, curr_ltp, f_check["exit_reason"])
@@ -133,6 +135,8 @@ def _autonomous_worker():
                                     active["sl"] = new_sl
                                     _bg_log(vault, f"📈 TRAIL SL UP {active['symbol']}: ₹{new_sl}")
                             if active and curr_ltp <= active["sl"]:
+                                if handler:
+                                handler.cancel_sl_order(active.get("sl_order_id"), is_paper=(mode != "LIVE REAL MONEY"))
                                 if mode == "LIVE REAL MONEY" and handler:
                                     handler.place_order(active["exchange"], active["symbol"], active["token"], "SELL", active["qty"], curr_ltp)
                                 _bg_close_trade(vault, idx_name, active, curr_ltp, "5% SL Exit")
