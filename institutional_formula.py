@@ -25,6 +25,14 @@ def run_4_layer_broker_formula(spot_history, current_spot, base_signal):
     mean_p = statistics.mean(window)
     std_p = statistics.stdev(window) if n > 1 else 0.0
     z_score = (current_spot - mean_p) / std_p if std_p > 0 else 0.0
+    range_pct = ((max(window) - min(window)) / current_spot) * 100.0
+    if range_pct < 0.08:
+        return {
+            "consensus_signal": "SIDEWAYS",
+            "power_score": 25,
+            "broker_action": f"😴 CHOPPY RANGE ({range_pct:.2f}%): Market ek jagah atka hai, trade roka gaya",
+            "force_exit": False
+        }
 
     # LAYER 2: Linear Regression Slope (ML Trend Line)
     x_vals = list(range(n))
