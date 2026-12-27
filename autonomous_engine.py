@@ -119,6 +119,7 @@ def _autonomous_worker():
                                     handler.place_order(active["exchange"], active["symbol"], active["token"], "SELL", active["qty"], curr_ltp)
                                 _bg_close_trade(vault, idx_name, active, curr_ltp, f_check["exit_reason"])
                                 del vault["active_trades"][idx_name]
+                                lock_single_index(idx_name, seconds=180)
                                 lock_single_index(idx_name, seconds=300)
                                 save_all_phone_vaults()
                                 active = None
@@ -136,6 +137,7 @@ def _autonomous_worker():
                                     handler.place_order(active["exchange"], active["symbol"], active["token"], "SELL", active["qty"], curr_ltp)
                                 _bg_close_trade(vault, idx_name, active, curr_ltp, "5% SL Exit")
                                 del vault["active_trades"][idx_name]
+                                lock_single_index(idx_name, seconds=180)
                                 save_all_phone_vaults()
                                 active = None
                                 idx_pnl = 0.0
