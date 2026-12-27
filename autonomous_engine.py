@@ -136,7 +136,7 @@ def _autonomous_worker():
                                     _bg_log(vault, f"📈 TRAIL SL UP {active['symbol']}: ₹{new_sl}")
                             if active and curr_ltp <= active["sl"]:
                                 if handler:
-                                handler.cancel_sl_order(active.get("sl_order_id"), is_paper=(mode != "LIVE REAL MONEY"))
+                                    handler.cancel_sl_order(active.get("sl_order_id"), is_paper=(mode != "LIVE REAL MONEY"))
                                 if mode == "LIVE REAL MONEY" and handler:
                                     handler.place_order(active["exchange"], active["symbol"], active["token"], "SELL", active["qty"], curr_ltp)
                                 _bg_close_trade(vault, idx_name, active, curr_ltp, "5% SL Exit")
