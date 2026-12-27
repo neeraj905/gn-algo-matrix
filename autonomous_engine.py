@@ -166,6 +166,11 @@ def _autonomous_worker():
                                     "qty": qty,
                                     "order_id": oid
                                 }
+                                if handler:
+                                    ok_sl, sl_oid, sl_msg = handler.place_hard_sl_order(exch, chosen["symbol"], chosen["token"], qty, vault["active_trades"][idx_name]["sl"], is_paper=(mode != "LIVE REAL MONEY"))
+                                    if ok_sl:
+                                        vault["active_trades"][idx_name]["sl_order_id"] = sl_oid
+                                        _bg_log(vault, sl_msg)
                                 _bg_log(vault, f"🟢 {signal} {chosen['symbol']} x{qty} @ ₹{entry_ltp}")
                                 save_all_phone_vaults()
 
