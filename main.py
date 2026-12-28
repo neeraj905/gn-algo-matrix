@@ -429,6 +429,15 @@ else:
     p_col1, p_col2 = st.columns(2)
     p_col1.metric("REALIZED P&L", f"₹{st.session_state.realized_pnl:+,.2f}")
     p_col2.metric("UNREALIZED P&L", f"₹{unrealized_pnl:+,.2f}")
+    _tot_trades = st.session_state.get("win_count", 0) + st.session_state.get("loss_count", 0)
+    _est_brokerage = _tot_trades * 40.0
+    _est_gst_tax = round(_tot_trades * 18.0, 2)
+    _total_charges = round(_est_brokerage + _est_gst_tax, 2)
+    _net_after_tax = round(st.session_state.realized_pnl - _total_charges, 2)
+    b_col1, b_col2, b_col3 = st.columns(3)
+    b_col1.metric("🧾 BROKERAGE (₹40/Trade)", f"₹{_est_brokerage:.2f}", f"{_tot_trades} Trades")
+    b_col2.metric("🏛️ GST + STT TAX", f"₹{_est_gst_tax:.2f}", "18% GST + Govt Tax")
+    b_col3.metric("💰 ASLI NET P&L", f"₹{_net_after_tax:+.2f}", f"Total Kharch: ₹{_total_charges:.2f}")
 
     if st.session_state.bot_running and (st.session_state.realized_pnl + unrealized_pnl) <= st.session_state.max_loss_limit:
         execute_emergency_square_off("Max Daily Loss Limit Hit")
