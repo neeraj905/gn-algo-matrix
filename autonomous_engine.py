@@ -156,7 +156,7 @@ def _autonomous_worker():
                     # New Order Execution in Background (Even when phone/app is closed)
                     signal = analyze_present_and_future(idx_name, spot, chg_pct, signal)["final_signal"]
 
-                    if not active and vault.get("bot_running") and not vault.get("capital_locked") and is_open and abs(chg_pct) < 8.0 and signal in ["BUY_CE", "BUY_PE"] and not is_index_locked(idx_name)[0]:
+                    if not active and vault.get("bot_running") and not vault.get("capital_locked") and is_open and abs(chg_pct) < 8.0 and signal in ["BUY_CE", "BUY_PE"] and not is_index_locked(idx_name)[0] and len(vault["active_trades"]) == 0 and len(vault.get("trade_history", [])) < 6:
                         chosen = ce_c if signal == "BUY_CE" else pe_c
                         entry_ltp = ce_ltp if signal == "BUY_CE" else pe_ltp
                         if chosen and entry_ltp and entry_ltp > 0:
