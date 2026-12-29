@@ -26,7 +26,7 @@ def run_4_layer_broker_formula(spot_history, current_spot, base_signal):
     std_p = statistics.stdev(window) if n > 1 else 0.0
     z_score = (current_spot - mean_p) / std_p if std_p > 0 else 0.0
     range_pct = ((max(window) - min(window)) / current_spot) * 100.0
-    if range_pct < 0.08:
+    if range_pct < 0.15:
         return {
             "consensus_signal": "SIDEWAYS",
             "power_score": 25,
@@ -54,7 +54,7 @@ def run_4_layer_broker_formula(spot_history, current_spot, base_signal):
     force_exit = False
 
     if base_signal == "BUY_CE":
-        if z_score > 0.4 and norm_slope > 0.15 and v2 > 0:
+        if z_score > 1.1 and norm_slope > 0.15 and v2 > 0:
             score = min(98, int(70 + abs(z_score) * 10))
             final_sig = "BUY_CE"
             action_msg = f"🏦 INSTITUTIONAL BUYING: Bade brokers CALL kharid rahe hain (Z:{z_score:.2f} | Power:{score}%)"
@@ -69,7 +69,7 @@ def run_4_layer_broker_formula(spot_history, current_spot, base_signal):
             action_msg = "⏳ WEAK CALL: Bade players ka support nahi mila, trade roka gaya"
 
     elif base_signal == "BUY_PE":
-        if z_score < -0.4 and norm_slope < -0.15 and v2 < 0:
+        if z_score < -1.1 and norm_slope < -0.15 and v2 < 0:
             score = min(98, int(70 + abs(z_score) * 10))
             final_sig = "BUY_PE"
             action_msg = f"🏦 INSTITUTIONAL SELLING: Bade brokers PUT/Short bana rahe hain (Z:{z_score:.2f} | Power:{score}%)"
