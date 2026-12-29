@@ -127,10 +127,16 @@ def _autonomous_worker():
                                 active = None
                                 idx_pnl = 0.0
                             elif active and curr_ltp > active["highest"]:
-
-                        
                                 active["highest"] = curr_ltp
-                                new_sl = round(curr_ltp * 0.95, 2)
+                                profit_pct = ((curr_ltp - active["entry"]) / active["entry"]) * 100.0
+                                if profit_pct >= 10.0:
+                                    # 10%+ profit hote hi kam se kam 7% profit pakka lock!
+                                    new_sl = round(curr_ltp * 0.97, 2)
+                                elif profit_pct >= 5.0:
+                                    # 5%+ profit hote hi kam se kam 2.5% profit pakka lock (ab loss mein nahi jayega)!
+                                    new_sl = round(max(active["entry"] * 1.025, curr_ltp * 0.96), 2)
+                                else:
+                                    new_sl = round(curr_ltp * 0.95, 2)
                                 if new_sl > active["sl"]:
                                     active["sl"] = new_sl
                                     _bg_log(vault, f"📈 TRAIL SL UP {active['symbol']}: ₹{new_sl}")
