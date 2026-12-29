@@ -150,6 +150,9 @@ def analyze_present_and_future(idx_name, current_spot, chg_pct, base_signal, act
     elif allow:
         future_txt = f"{future_txt} | {inst['broker_action']}"
         score = max(score, inst["power_score"])
+    if emergency_exit and active_trade and current_ltp and "VIRUS" not in str(exit_reason).upper() and "GLITCH" not in str(exit_reason).upper():
+        if float(current_ltp) < float(active_trade.get("entry", 0)) * 1.03:
+            emergency_exit = False
 
     return {
         "future": future_txt,
