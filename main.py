@@ -429,7 +429,7 @@ else:
     p_col1, p_col2 = st.columns(2)
     p_col1.metric("REALIZED P&L", f"₹{st.session_state.realized_pnl:+,.2f}")
     p_col2.metric("UNREALIZED P&L", f"₹{unrealized_pnl:+,.2f}")
-    _tot_trades = st.session_state.get("win_count", 0) + st.session_state.get("loss_count", 0)
+    _tot_trades = len(get_vault().get("trades", []))
     _est_brokerage = _tot_trades * 40.0
     _est_gst_tax = round(_tot_trades * 18.0, 2)
     _total_charges = round(_est_brokerage + _est_gst_tax, 2)
