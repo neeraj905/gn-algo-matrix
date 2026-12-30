@@ -40,7 +40,7 @@ for k, v in defaults.items():
         st.session_state[k] = v
 # init_device_id()
 start_autonomous_engine()
-_v = get_vault()
+_v = get_my_phone_vault()
 # restore_vault_and_broker(_v)
 st.session_state.capital_locked = _v.get("capital_locked", st.session_state.capital_locked)
 st.session_state.lock_reason = _v.get("lock_reason", st.session_state.lock_reason)
@@ -429,7 +429,7 @@ else:
     p_col1, p_col2 = st.columns(2)
     p_col1.metric("REALIZED P&L", f"₹{st.session_state.realized_pnl:+,.2f}")
     p_col2.metric("UNREALIZED P&L", f"₹{unrealized_pnl:+,.2f}")
-    _tot_trades = len(get_vault().get("trade_history", []))
+    _tot_trades = len(get_my_phone_vault().get("trade_history", []))
     _est_brokerage = _tot_trades * 40.0
     _est_gst_tax = round(_tot_trades * 18.0, 2)
     _total_charges = round(_est_brokerage + _est_gst_tax, 2)
