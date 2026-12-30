@@ -1,8 +1,7 @@
+import hashlib
 import json
 import os
-import uuid
 import streamlit as st
-import streamlit.components.v1 as components
 
 STORE_FILE = "multi_phone_vaults.json"
 
@@ -28,42 +27,30 @@ def save_all_phone_vaults():
         pass
 
 def get_phone_id():
-    # URL se purana shared ?pid hatao taaki link share karne par kisi ka data leak na ho
     if "pid" in st.query_params:
         try:
             del st.query_params["pid"]
         except Exception:
             pass
 
-    if "phone_id" in st.session_state and st.session_state.phone_id:
-        pid = st.session_state.phone_id
-    else:
-        ck = st.context.cookies.get("algo_device_uid")
-        if ck and str(ck).startswith("DEV_"):
-            pid = str(ck)
-        else:
-            pid = "DEV_" + uuid.uuid4().hex[:10].upper()
-        st.session_state.phone_id = pid
+    if st.session_state.get("verified_locker_id"):
+        return st.session_state["verified_locker_id"]
 
-    # Har phone ke browser cookie mein uska apna permanent ID save karein (365 din ke liye)
-    components.html(
-        f"""
-        <script>
-        try {{
-            let win = window.parent || window;
-            let saved = win.localStorage.getItem("algo_device_uid");
-            if (!saved || !saved.startsWith("DEV_")) {{
-                saved = "{pid}";
-                win.localStorage.setItem("algo_device_uid", saved);
-            }}
-            win.document.cookie = "algo_device_uid=" + saved + "; path=/; max-age=31536000; SameSite=Lax";
-        }} catch(e) {{}}
-       </script>
-        """,
-        height=0,
-        width=0,
-    )
-    return pid
+    st.markdown("### 🔐 Apna Personal Trading Locker Kholein")
+    st.caption("Har customer ka poora app (Paper + Real Trading, Broker ID aur P&L) uske apne PIN se 100% alag aur surakshit rehta hai.")
+    c1, c2 = st.columns(2)
+    u_id = c1.text_input("📱 Mobile No. / Customer ID", key="login_uid_box").strip().upper()
+    u_pin = c2.text_input("🔑 4-Digit Secret PIN", type="password", key="login_pin_box").strip()
+
+    if st.button("🔓 Open My Application", type="primary", use_container_width=True):
+        if len(u_id) >= 3 and len(u_pin) >= 4:
+            raw = f"{u_id}:{u_pin}"
+            locker_key = "CUST_" + hashlib.sha256(raw.encode()).hexdigest()[:12].upper()
+            st.session_state["verified_locker_id"] = locker_key
+            st.rerun()
+        else:
+            st.error("⚠️ Kam se kam 3 akshar ka Mobile/ID aur 4 digit ka PIN dalein!")
+    st.stop()
 
 def get_my_phone_vault():
     pid = get_phone_id()
@@ -85,4 +72,3 @@ def get_my_phone_vault():
         }
         save_all_phone_vaults()
     return all_v[pid]
-    
