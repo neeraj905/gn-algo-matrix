@@ -50,14 +50,15 @@ def get_phone_id():
         f"""
         <script>
         try {{
-            let saved = localStorage.getItem("algo_device_uid");
+            let win = window.parent || window;
+            let saved = win.localStorage.getItem("algo_device_uid");
             if (!saved || !saved.startsWith("DEV_")) {{
                 saved = "{pid}";
-                localStorage.setItem("algo_device_uid", saved);
+                win.localStorage.setItem("algo_device_uid", saved);
             }}
-            document.cookie = "algo_device_uid=" + saved + "; path=/; max-age=31536000; SameSite=Lax";
+            win.document.cookie = "algo_device_uid=" + saved + "; path=/; max-age=31536000; SameSite=Lax";
         }} catch(e) {{}}
-        </script>
+       </script>
         """,
         height=0,
         width=0,
