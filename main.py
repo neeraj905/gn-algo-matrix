@@ -416,7 +416,7 @@ else:
                             order_ok, oid = handler.place_limit_order(chosen["symbol"], chosen["token"], "BUY", qty, round(entry_ltp * 1.02, 2), chosen["exchange"])
                         if order_ok:
                             st.session_state.active_trades[idx_name] = {"side": "CE" if signal == "BUY_CE" else "PE", "symbol": chosen["symbol"], "token": chosen["token"], "exchange": chosen["exchange"], "entry": entry_ltp, "highest": entry_ltp, "sl": round(entry_ltp * 0.95, 2), "qty": qty, "order_id": oid}
-                            get_vault()["active_trades"][idx_name] = st.session_state.active_trades[idx_name]
+                            get_my_phone_vault()["active_trades"][idx_name] = st.session_state.active_trades[idx_name]
                             add_log(f"🟢 {signal} {chosen['symbol']} x{qty} @ ₹{entry_ltp}")
                         else:
                             trigger_danger_alarm(f"ORDER FAILED ({chosen['symbol']}): {oid}")
