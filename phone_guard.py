@@ -33,24 +33,13 @@ def get_phone_id():
         except Exception:
             pass
 
-    if st.session_state.get("verified_locker_id"):
-        return st.session_state["verified_locker_id"]
-
-    st.markdown("### 🔐 Apna Personal Trading Locker Kholein")
-    st.caption("Har customer ka poora app (Paper + Real Trading, Broker ID aur P&L) uske apne PIN se 100% alag aur surakshit rehta hai.")
-    c1, c2 = st.columns(2)
-    u_id = c1.text_input("📱 Mobile No. / Customer ID", key="login_uid_box").strip().upper()
-    u_pin = c2.text_input("🔑 4-Digit Secret PIN", type="password", key="login_pin_box").strip()
-
-    if st.button("🔓 Open My Application", type="primary", use_container_width=True):
-        if len(u_id) >= 3 and len(u_pin) >= 4:
-            raw = f"{u_id}:{u_pin}"
-            locker_key = "CUST_" + hashlib.sha256(raw.encode()).hexdigest()[:12].upper()
-            st.session_state["verified_locker_id"] = locker_key
-            st.rerun()
-        else:
-            st.error("⚠️ Kam se kam 3 akshar ka Mobile/ID aur 4 digit ka PIN dalein!")
-    st.stop()
+    hdrs = st.context.headers
+    ip = str(hdrs.get("X-Forwarded-For", hdrs.get("Remote-Addr", "local"))).split(",")[0].strip()
+    ua = str(hdrs.get("User-Agent", "unknown"))
+    lang = str(hdrs.get("Accept-Language", "en"))
+    raw_sig = f"{ip}|{ua}|{lang}"
+    dev_hash = hashlib.sha256(raw_sig.encode()).hexdigest()[:12].upper()
+    return f"PHONE_{dev_hash}"
 
 def get_my_phone_vault():
     pid = get_phone_id()
