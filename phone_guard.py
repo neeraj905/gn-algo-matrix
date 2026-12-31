@@ -27,7 +27,7 @@ def save_all_phone_vaults():
     except Exception:
         pass
 
-def get_phone_id():
+get_phone_id():
     hdrs = st.context.headers
     ua = str(hdrs.get("User-Agent", "unknown"))
     lang = str(hdrs.get("Accept-Language", "en"))
