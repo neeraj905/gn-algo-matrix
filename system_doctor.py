@@ -17,6 +17,8 @@ PROJECT_FILES = [
     "future_predictor.py",
     "institutional_formula.py",
     "security_daemon.py",
+    "disk_vault.py",
+    "system_doctor.py"
 ]
 
 def render_system_health_panel():
