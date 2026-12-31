@@ -2,8 +2,9 @@ import json
 import os
 import streamlit as st
 from broker_manager import MultiBrokerHandler
+from phone_guard import get_phone_id
 
-STORE_FILE = "vault_storage.json"
+def _get_sf(): return f"vault_{get_phone_id()}.json"
 
 def load_from_disk():
     if os.path.exists(STORE_FILE):
