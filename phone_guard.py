@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import streamlit as st
+from broker_manager import MultiBrokerHandler
 
 STORE_FILE = "multi_phone_vaults.json"
 
@@ -20,24 +21,19 @@ def save_all_phone_vaults():
         all_v = get_all_phone_vaults()
         clean = {}
         for pid, pdata in all_v.items():
-            clean[pid] = {k: v for k, v in pdata.items() if k != "handler"}
+            clean[pid] = {k: v for k, v in pdata.items() if k not in ("handler", "broker_handler")}
         with open(STORE_FILE, "w") as f:
             json.dump(clean, f)
     except Exception:
         pass
 
 def get_phone_id():
-    if "pid" in st.query_params:
-        try:
-            del st.query_params["pid"]
-        except Exception:
-            pass
-
     hdrs = st.context.headers
-    ip = str(hdrs.get("X-Forwarded-For", hdrs.get("Remote-Addr", "local"))).split(",")[0].strip()
     ua = str(hdrs.get("User-Agent", "unknown"))
     lang = str(hdrs.get("Accept-Language", "en"))
-    raw_sig = f"{ua}|{lang}"
+    model = str(hdrs.get("Sec-Ch-Ua-Model", ""))
+    platform = str(hdrs.get("Sec-Ch-Ua-Platform", ""))
+    raw_sig = f"{ua}|{lang}|{model}|{platform}"
     dev_hash = hashlib.sha256(raw_sig.encode()).hexdigest()[:12].upper()
     return f"PHONE_{dev_hash}"
 
@@ -60,4 +56,13 @@ def get_my_phone_vault():
             "live_snapshot": {}
         }
         save_all_phone_vaults()
-    return all_v[pid]
+    v = all_v[pid]
+    if v.get("broker_connected") and v.get("creds") and not v.get("broker_handler"):
+        try:
+            h = MultiBrokerHandler(v.get("selected_broker", "Angel One"), v.get("creds", {}))
+            ok, _ = h.connect()
+            if ok:
+                v["broker_handler"] = h
+        except Exception:
+            pass
+    return v
