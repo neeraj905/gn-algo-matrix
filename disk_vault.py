@@ -7,9 +7,9 @@ from phone_guard import get_phone_id
 def _get_sf(): return f"vault_{get_phone_id()}.json"
 
 def load_from_disk():
-    if os.path.exists(STORE_FILE):
+    if os.path.exists(_get_sf()):
         try:
-            with open(STORE_FILE, "r") as f:
+           with open(_get_sf(), "r") as f:
                 return json.load(f)
         except Exception:
             pass
@@ -18,7 +18,7 @@ def load_from_disk():
 def save_to_disk(vault):
     try:
         clean = {k: v for k, v in vault.items() if k != "broker_handler"}
-        with open(STORE_FILE, "w") as f:
+        with open(_get_sf(), "w") as f:
             json.dump(clean, f)
     except Exception:
         pass
