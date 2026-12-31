@@ -37,7 +37,7 @@ def get_phone_id():
     ip = str(hdrs.get("X-Forwarded-For", hdrs.get("Remote-Addr", "local"))).split(",")[0].strip()
     ua = str(hdrs.get("User-Agent", "unknown"))
     lang = str(hdrs.get("Accept-Language", "en"))
-    raw_sig = f"{ip}|{ua}|{lang}"
+    raw_sig = f"{ua}|{lang}"
     dev_hash = hashlib.sha256(raw_sig.encode()).hexdigest()[:12].upper()
     return f"PHONE_{dev_hash}"
 
