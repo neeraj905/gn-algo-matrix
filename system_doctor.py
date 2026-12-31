@@ -30,7 +30,7 @@ def render_system_health_panel():
         all_ok = True
         for fname in PROJECT_FILES:
             if not os.path.exists(fname):
-                st.markdown(f"⚪ **`{fname}`** — File abhi nahi bani hai")
+                st.markdown(f"⚪ **{fname}** — File abhi nahi bani hai")
                 continue
             try:
                 with open(fname, "r", encoding="utf-8") as f:
@@ -40,20 +40,20 @@ def render_system_health_panel():
                 if fname != "main.py":
                     mod_name = fname.replace(".py", "")
                     importlib.import_module(mod_name)
-                st.markdown(f"🟢 **`{fname}`** — Connected & 100% Error-Free ({len(lines)} Lines)")
+                st.markdown(f"🟢 **{fname}** — Connected & 100% Error-Free ({len(lines)} Lines)")
             except SyntaxError as se:
                 all_ok = False
                 ln = se.lineno or 1
                 err_line = lines[ln - 1] if ln <= len(lines) else ""
                 spaces = len(err_line) - len(err_line.lstrip(" "))
-                st.error(f"🔴 **`{fname}`** — **Line {ln}** par galti hai: `{se.msg}` | **Spaces: {spaces}**")
+                st.error(f"🔴 **{fname}** — **Line {ln}** par galti hai: `{se.msg}` | **Spaces: {spaces}**")
                 if err_line:
                     st.code(f"Line {ln} ({spaces} spaces): {err_line}", language="python")
             except Exception as e:
                 all_ok = False
                 tb = traceback.extract_tb(e.__traceback__)
                 err_ln = tb[-1].lineno if tb else "?"
-                st.error(f"🔴 **`{fname}`** — Connection Error (Line {err_ln}): `{e}`")
+                st.error(f"🔴 **{fname}** — Connection Error (Line {err_ln}): `{e}`")
 
         if all_ok:
             st.success("✅ Sabhi maujooda files 100% judi hui hain aur kahin bhi space ya syntax ki galti nahi hai!")
