@@ -27,15 +27,17 @@ def save_all_phone_vaults():
     except Exception:
         pass
 
-get_phone_id():
+def get_phone_id():
+    if "locked_phone_uid" in st.session_state and st.session_state["locked_phone_uid"]:
+        return st.session_state["locked_phone_uid"]
     hdrs = st.context.headers
     ua = str(hdrs.get("User-Agent", "unknown"))
     lang = str(hdrs.get("Accept-Language", "en"))
-    model = str(hdrs.get("Sec-Ch-Ua-Model", ""))
-    platform = str(hdrs.get("Sec-Ch-Ua-Platform", ""))
-    raw_sig = f"{ua}|{lang}|{model}|{platform}"
+    raw_sig = f"{ua}|{lang}"
     dev_hash = hashlib.sha256(raw_sig.encode()).hexdigest()[:12].upper()
-    return f"PHONE_{dev_hash}"
+    pid = f"PHONE_{dev_hash}"
+    st.session_state["locked_phone_uid"] = pid
+    return pid
 
 def get_my_phone_vault():
     pid = get_phone_id()
