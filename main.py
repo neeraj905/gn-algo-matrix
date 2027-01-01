@@ -280,9 +280,9 @@ if menu_option == "🔑 Broker Account Settings":
                 
 elif menu_option == "📜 Execution Logs":
     render_vault_dashboard()
-    st.subheader("📜 Live 1-Sec Scanner & Execution Logs")
-    for log in st.session_state.logs or ["Abhi koi log nahi hai."]:
-        st.text(log)
+    # st.subheader("📜 Live 1-Sec Scanner & Execution Logs")
+    # for log in st.session_state.logs or ["Abhi koi log nahi hai."]:
+        # st.text(log)
 
 else:
     st.subheader("📡 1-Second Live Market Scanner (All 5 Indices)")
