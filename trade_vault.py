@@ -4,7 +4,7 @@ from disk_vault import save_to_disk
 from phone_guard import get_my_phone_vault, save_all_phone_vaults
 from device_guard import get_private_vault
 
-@st.cache_resource
+# @st.cache_resource
 def get_vault():
     return get_my_phone_vault()
     return get_private_vault()
